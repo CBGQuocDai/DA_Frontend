@@ -4,6 +4,9 @@ export const STORAGE_KEYS = {
   USER: "da_user",
 } as const;
 
+/** Matches Book.FREE_PREVIEW_CHAPTERS in BE; BE remains authoritative. */
+export const FREE_PREVIEW_CHAPTERS = 1;
+
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8083/api";
 
@@ -14,6 +17,12 @@ type Id = string | number;
  * (DA_Backend: com.backend.presentation.controller).
  */
 export const API_ENDPOINTS = {
+  CHAPTER_CHAT: {
+    CONVERSATIONS: (bookId: Id, chapterId: Id) =>
+      `/customer/books/${bookId}/chapters/${chapterId}/chat/conversations`,
+    MESSAGES: (conversationId: string) =>
+      `/customer/chat/conversations/${encodeURIComponent(conversationId)}/messages`,
+  },
   // AdminController
   ADMIN: {
     LOGIN: "/admin/login",

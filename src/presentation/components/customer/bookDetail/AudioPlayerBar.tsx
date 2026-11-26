@@ -29,6 +29,7 @@ import {
   type PlayerChapterList,
 } from "./ExpandedAudioPlayer";
 import styles from "./AudioPlayerBar.module.css";
+import { ChapterChatButton } from "../chapterChat/ChapterChatButton";
 
 const SKIP_SECONDS = 10;
 const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -63,6 +64,7 @@ interface AudioPlayerBarProps {
   onClose: () => void;
   /** Mở file PDF ảnh và bảng của chương đang phát; chỉ tải khi người dùng bấm xem. */
   onOpenAttachments?: () => void;
+  onAskAI?: () => void;
 }
 
 /** Compact player with book information, centered playback controls and listening tools. */
@@ -89,6 +91,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   onBuy,
   onClose,
   onOpenAttachments,
+  onAskAI,
 }) => {
   const {
     audioProps,
@@ -111,7 +114,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   const [dockHeight, setDockHeight] = useState(104);
   const dockRef = useRef<HTMLElement>(null);
   const src = resolveMediaUrl(chapter.audioUrl);
-  const hasDuration = !player.isRestoring && Number.isFinite(duration) && duration > 0;
+  const hasDuration =
+    !player.isRestoring && Number.isFinite(duration) && duration > 0;
   const elapsed = hasDuration
     ? Math.min(Math.max(currentTime, 0), duration)
     : 0;
@@ -167,6 +171,14 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
           onPreviousChapter={onPreviousChapter}
           onNextChapter={onNextChapter}
           isChangingChapter={isChangingChapter}
+          onAskAI={
+            onAskAI
+              ? () => {
+                  setIsExpanded(false);
+                  onAskAI();
+                }
+              : undefined
+          }
         />
       )}
       <aside
@@ -174,10 +186,17 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
         aria-label="Trình phát âm thanh"
         className={`${styles.player} fixed inset-x-0 bottom-0 z-50 border-t border-slate-200/80 bg-white/95 text-slate-900 shadow-[0_-8px_32px_rgba(15,23,42,0.06)] backdrop-blur-xl`}
       >
-        {src && <audio key={`${player.trackKey ?? chapter.id}:${src}`} src={src} {...audioProps} onEnded={() => {
-          audioProps.onEnded();
-          onPlaybackEnd?.();
-        }} />}
+        {src && (
+          <audio
+            key={`${player.trackKey ?? chapter.id}:${src}`}
+            src={src}
+            {...audioProps}
+            onEnded={() => {
+              audioProps.onEnded();
+              onPlaybackEnd?.();
+            }}
+          />
+        )}
 
         <div className={styles.layout}>
           <div className="flex min-w-0 items-center gap-3">
@@ -191,11 +210,22 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               )}
             </div>
             <div className="min-w-0 flex-1" title={subtitle}>
-              <p className="truncate text-xs font-bold sm:text-sm">{bookTitle}</p>
+              <p className="truncate text-xs font-bold sm:text-sm">
+                {bookTitle}
+              </p>
               <p className="mt-1 truncate text-[11px] text-slate-500">
                 {chapter.title}
               </p>
             </div>
+            {onAskAI && (
+              <ChapterChatButton
+                chapterTitle={chapter.title}
+                onClick={() => {
+                  setIsExpanded(false);
+                  onAskAI();
+                }}
+              />
+            )}
             {onOpenAttachments && (
               <button
                 type="button"
@@ -347,7 +377,9 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                 step={0.1}
                 value={elapsed}
                 disabled={!src || !hasDuration}
-                onChange={(event) => seek(Number(event.target.value) / duration)}
+                onChange={(event) =>
+                  seek(Number(event.target.value) / duration)
+                }
                 aria-label="Vị trí phát"
                 aria-valuetext={`${formatClock(elapsed)} trên ${formatClock(duration)}`}
                 className={styles.seekBar}
@@ -359,12 +391,37 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                 -{formatClock(hasDuration ? duration - elapsed : 0)}
               </span>
             </div>
-            {isChangingChapter && <p role="status" className="mt-1 text-center text-[11px] text-slate-500">Đang tải chương...</p>}
-            {chapterNavigationError && <p role="alert" className="mt-1 text-center text-[11px] text-red-600">{chapterNavigationError}</p>}
+            {isChangingChapter && (
+              <p
+                role="status"
+                className="mt-1 text-center text-[11px] text-slate-500"
+              >
+                Đang tải chương...
+              </p>
+            )}
+            {chapterNavigationError && (
+              <p
+                role="alert"
+                className="mt-1 text-center text-[11px] text-red-600"
+              >
+                {chapterNavigationError}
+              </p>
+            )}
             {progressMessage && (
-              <p role="status" className={`mt-1 text-center text-[11px] ${hasProgressError ? 'text-amber-700' : 'text-slate-500'}`}>
+              <p
+                role="status"
+                className={`mt-1 text-center text-[11px] ${hasProgressError ? "text-amber-700" : "text-slate-500"}`}
+              >
                 {progressMessage}
-                {hasProgressError && <button type="button" onClick={onRetryProgress} className="ml-2 font-semibold underline">Thử lại</button>}
+                {hasProgressError && (
+                  <button
+                    type="button"
+                    onClick={onRetryProgress}
+                    className="ml-2 font-semibold underline"
+                  >
+                    Thử lại
+                  </button>
+                )}
               </p>
             )}
             {!src && (
