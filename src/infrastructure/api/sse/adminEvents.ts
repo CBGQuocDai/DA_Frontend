@@ -3,12 +3,12 @@ import { storageString } from '@/src/shared/utils';
 import type { BookStatus, ChapterStatus } from '@/src/shared/types';
 import { createSseParser } from './sseParser';
 
-interface BookStatusEvent {
+export interface BookStatusEvent {
   bookId: number;
   status: BookStatus;
 }
 
-interface ChapterStatusEvent {
+export interface ChapterStatusEvent {
   bookId: number;
   chapterId: number;
   status: ChapterStatus;

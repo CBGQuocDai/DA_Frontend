@@ -1,6 +1,6 @@
 // Kiểu dữ liệu sách, chương, giọng đọc, tác giả, thể loại (khớp các *Response phía backend)
 
-interface StoredFile {
+export interface StoredFile {
   /** Đường dẫn lưu trữ: gửi lại trong request cập nhật để giữ nguyên file này */
   path: string;
   /** URL đã ký để đọc file */
@@ -51,13 +51,13 @@ export interface Voice {
 }
 
 /** Dòng liên kết sách – thể loại (BookCategoryResponse) */
-interface BookCategory {
+export interface BookCategory {
   id: number;
   category: Category;
 }
 
 /** Dòng liên kết sách – tác giả (BookAuthorResponse) */
-interface BookAuthor {
+export interface BookAuthor {
   id: number;
   author: Author;
 }

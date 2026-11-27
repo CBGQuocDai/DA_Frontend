@@ -1,4 +1,4 @@
-interface SseMessage {
+export interface SseMessage {
   event: string;
   data: string;
 }

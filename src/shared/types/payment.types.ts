@@ -1,5 +1,5 @@
 // Kiểu dữ liệu thanh toán
-type PaymentStatus = 'PENDING' | 'PAID';
+export type PaymentStatus = 'PENDING' | 'PAID';
 
 export interface Payment {
   id: number;

@@ -28,6 +28,12 @@ export const customerBookService = {
   getBooks: async (params?: GetCustomerBooksParams): Promise<PaginatedResponse<Book>> =>
     unwrap(await apiClient.get(API_ENDPOINTS.BOOKS.CATALOG, { params })),
 
+  getBooksByCategory: async (
+    categoryId: number,
+    params?: Pick<GetCustomerBooksParams, 'page' | 'size'>
+  ): Promise<PaginatedResponse<Book>> =>
+    unwrap(await apiClient.get(API_ENDPOINTS.BOOKS.CATALOG, { params: { ...params, categoryId } })),
+
   getOverview,
 
   /** Public discovery shelf, available without a customer session. */
