@@ -52,10 +52,7 @@ export const ProfileInfoTab: React.FC<{ user: User }> = ({ user }) => {
 
   return (
     <div className="space-y-6">
-      <TabHeader
-        eyebrow="Tài khoản của tôi"
-        title="Thông tin profile"
-      />
+      <TabHeader eyebrow="Tài khoản của tôi" title="Thông tin cá nhân" />
 
       {message && <FormNotice message={message} />}
 
@@ -72,7 +69,7 @@ export const ProfileInfoTab: React.FC<{ user: User }> = ({ user }) => {
             />
           </ProfileField>
 
-          <ProfileField label="Địa chỉ Email">
+          <ProfileField label="Email">
             <input
               type="email"
               value={user.email}

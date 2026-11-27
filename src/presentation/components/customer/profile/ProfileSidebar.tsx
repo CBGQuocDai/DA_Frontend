@@ -15,7 +15,7 @@ import { ProfileAvatar } from "./ProfileAvatar";
 interface ProfileSidebarProps {
   user: User;
   activeTab: ProfileTab;
-  favoriteCount: number;
+  favoriteCount?: number;
   purchasedCount: number;
   onSelectTab: (tab: ProfileTab) => void;
   onLogout: () => void;
@@ -57,7 +57,7 @@ export const ProfileSidebar: React.FC<ProfileSidebarProps> = ({
   }[] = [
     {
       tab: "profile",
-      label: "Thông tin profile",
+      label: "Thông tin cá nhân",
       icon: <UserIcon className="w-4 h-4" />,
     },
     {
@@ -97,7 +97,7 @@ export const ProfileSidebar: React.FC<ProfileSidebarProps> = ({
           >
             <span className="text-xs text-slate-500 block">Yêu thích</span>
             <span className="text-base font-extrabold text-accent">
-              {favoriteCount}
+              {favoriteCount ?? "—"}
             </span>
           </button>
           <button

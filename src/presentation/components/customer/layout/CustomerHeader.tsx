@@ -1,17 +1,22 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
-import { ROUTES } from '@/src/shared/constants';
-import { AccountMenu } from './AccountMenu';
-import { HeaderSearch } from './HeaderSearch';
-import { CUSTOMER_NAV_LINKS } from './navLinks';
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { ROUTES } from "@/src/shared/constants";
+import { AccountMenu } from "./AccountMenu";
+import { HeaderSearch } from "./HeaderSearch";
+import { CUSTOMER_NAV_LINKS } from "./navLinks";
 
 export const BrandLogo: React.FC = () => (
-  <Link href={ROUTES.CUSTOMER.HOME} className="flex items-center select-none flex-shrink-0">
-    <span className="text-2xl font-black tracking-tight text-slate-900 lowercase">AudioBook</span>
+  <Link
+    href={ROUTES.CUSTOMER.HOME}
+    className="flex items-center select-none flex-shrink-0"
+  >
+    <span className="text-2xl font-black tracking-tight text-slate-900 lowercase">
+      AudioBook
+    </span>
   </Link>
 );
 
@@ -30,9 +35,11 @@ export const CustomerHeader: React.FC = () => {
                 key={item.href}
                 href={item.href}
                 className={`text-sm font-semibold transition-colors duration-200 ${
-                  pathname === item.href || pathname.startsWith(`${item.href}/`)
-                    ? 'text-accent font-bold'
-                    : 'text-slate-600 hover:text-accent'
+                  pathname === item.href ||
+                  (item.href !== ROUTES.CUSTOMER.HOME &&
+                    pathname.startsWith(`${item.href}/`))
+                    ? "text-accent font-bold"
+                    : "text-slate-600 hover:text-accent"
                 }`}
               >
                 {item.label}
@@ -50,7 +57,11 @@ export const CustomerHeader: React.FC = () => {
             className="md:hidden p-2 rounded-lg text-slate-600 hover:text-accent hover:bg-slate-100 transition-colors"
             aria-label="Menu"
           >
-            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {isMobileMenuOpen ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
           </button>
         </div>
       </div>

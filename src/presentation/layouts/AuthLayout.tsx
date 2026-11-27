@@ -1,17 +1,18 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Search } from 'lucide-react';
-import { ROUTES } from '@/src/shared/constants';
-import { BrandLogo, CUSTOMER_NAV_LINKS } from '@/src/presentation/components/customer/layout';
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Search } from "lucide-react";
+import { ROUTES } from "@/src/shared/constants";
+import {
+  BrandLogo,
+  CUSTOMER_NAV_LINKS,
+} from "@/src/presentation/components/customer/layout";
 
 interface AuthLayoutProps {
   children: React.ReactNode;
 }
-
-const NAV_LINKS = [{ label: 'Trang chủ', href: ROUTES.CUSTOMER.HOME }, ...CUSTOMER_NAV_LINKS];
 
 /** Customer sign-in / sign-up shell: top bar plus a centered card. */
 export const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
@@ -25,8 +26,12 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
           <BrandLogo />
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
-            {NAV_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className="hover:text-accent transition-colors">
+            {CUSTOMER_NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="hover:text-accent transition-colors"
+              >
                 {link.label}
               </Link>
             ))}
@@ -41,10 +46,12 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
               <Search className="w-4 h-4" />
             </Link>
             <Link
-              href={isRegister ? ROUTES.CUSTOMER.LOGIN : ROUTES.CUSTOMER.REGISTER}
+              href={
+                isRegister ? ROUTES.CUSTOMER.LOGIN : ROUTES.CUSTOMER.REGISTER
+              }
               className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-accent hover:bg-accent-hover text-white transition-all shadow-md shadow-accent/20 active:scale-95"
             >
-              {isRegister ? 'Đăng nhập' : 'Đăng ký'}
+              {isRegister ? "Đăng nhập" : "Đăng ký"}
             </Link>
           </div>
         </div>

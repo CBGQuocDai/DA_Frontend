@@ -118,6 +118,7 @@ export const API_ENDPOINTS = {
   },
 
   BOOK_FAVORITES: {
+    ROOT: "/book-favorite",
     CHECK: (bookId: Id) => `/book-favorite/${bookId}/check`,
     TOGGLE: (bookId: Id) => `/book-favorite/${bookId}/toggle`,
   },

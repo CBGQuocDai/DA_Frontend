@@ -1,12 +1,10 @@
-export type ProfileTab = 'profile' | 'favorites' | 'purchased' | 'password';
+export type ProfileTab = "profile" | "favorites" | "purchased" | "password";
 
 export interface FavoriteBookItem {
   id: number;
   title: string;
-  author: string;
-  category: string;
   coverImage?: string;
-  duration: string;
+  available: boolean;
 }
 
 export interface PurchasedBookItem {
