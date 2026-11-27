@@ -16,7 +16,7 @@ interface ProfileSidebarProps {
   user: User;
   activeTab: ProfileTab;
   favoriteCount?: number;
-  purchasedCount: number;
+  purchasedCount?: number;
   onSelectTab: (tab: ProfileTab) => void;
   onLogout: () => void;
 }
@@ -107,7 +107,7 @@ export const ProfileSidebar: React.FC<ProfileSidebarProps> = ({
           >
             <span className="text-xs text-slate-500 block">Đã mua</span>
             <span className="text-base font-extrabold text-slate-900">
-              {purchasedCount}
+              {purchasedCount ?? "—"}
             </span>
           </button>
         </div>

@@ -1,12 +1,31 @@
-import type { CustomerProfile, LoginRequest, RegisterRequest, User } from '@/src/domain/customer/account';
-import type { AvatarImage } from '@/src/domain/customer/avatar';
+import type {
+  CustomerProfile,
+  LoginRequest,
+  RegisterRequest,
+  User,
+} from "@/src/domain/customer/account";
+import type { AvatarImage } from "@/src/domain/customer/avatar";
 
 export interface CustomerRepository<TImage extends AvatarImage> {
-  login(credentials: LoginRequest): Promise<{ accessToken: string; user: User }>;
+  login(
+    credentials: LoginRequest,
+  ): Promise<{ accessToken: string; user: User }>;
   register(data: RegisterRequest): Promise<void>;
   getProfile(accessToken: string): Promise<CustomerProfile>;
-  uploadImage(image: TImage, accessToken: string, signal?: AbortSignal): Promise<string>;
-  updateAvatar(path: string, accessToken: string, signal?: AbortSignal): Promise<CustomerProfile>;
+  updateProfile(
+    fullName: string,
+    accessToken: string,
+  ): Promise<CustomerProfile>;
+  uploadImage(
+    image: TImage,
+    accessToken: string,
+    signal?: AbortSignal,
+  ): Promise<string>;
+  updateAvatar(
+    path: string,
+    accessToken: string,
+    signal?: AbortSignal,
+  ): Promise<CustomerProfile>;
   logout(accessToken: string): Promise<void>;
 }
 

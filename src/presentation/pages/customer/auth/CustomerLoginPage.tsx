@@ -63,26 +63,28 @@ export const CustomerLoginPage: React.FC = () => {
           disabled={isSubmitting}
           error={errors.email}
         />
-        <PasswordField
-          label="Mật khẩu"
-          placeholder="••••••••"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            setErrors((prev) => ({ ...prev, password: undefined }));
-          }}
-          disabled={isSubmitting}
-          error={errors.password}
-          labelAction={
+        <div className="space-y-2">
+          <PasswordField
+            label="Mật khẩu"
+            placeholder="••••••••"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setErrors((prev) => ({ ...prev, password: undefined }));
+            }}
+            disabled={isSubmitting}
+            error={errors.password}
+          />
+          <div className="flex justify-end">
             <Link
               href={ROUTES.CUSTOMER.FORGOT_PASSWORD}
               className="text-xs text-accent hover:text-accent-hover transition-colors font-medium"
             >
               Quên mật khẩu?
             </Link>
-          }
-        />
+          </div>
+        </div>
         <AuthSubmitButton isLoading={isSubmitting} loadingText="Đang đăng nhập...">
           Đăng nhập
         </AuthSubmitButton>

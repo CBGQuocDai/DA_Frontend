@@ -2,13 +2,14 @@
 
 import React from "react";
 import Link from "next/link";
-import { BookOpen, Headphones, Heart, RefreshCw, X } from "lucide-react";
+import { BookOpen, Heart, RefreshCw, X } from "lucide-react";
 import { ROUTES } from "@/src/shared/constants";
 import { BookCover } from "../book";
 import { EmptyState, Spinner } from "@/src/presentation/components/common";
 import type { FavoriteBooksState } from "@/src/presentation/hooks/customer/useFavoriteBooks";
+import type { PurchasedBooksState } from "@/src/presentation/hooks/customer/usePurchasedBooks";
 import { TabHeader } from "./ProfileParts";
-import type { PurchasedBookItem } from "./profile.types";
+import type { ProfileBookItem } from "./profile.types";
 
 const BrowseBooksLink: React.FC<{ label: string }> = ({ label }) => (
   <Link
@@ -19,36 +20,126 @@ const BrowseBooksLink: React.FC<{ label: string }> = ({ label }) => (
   </Link>
 );
 
-interface FavoritesTabProps {
-  state: FavoriteBooksState;
-  onRemove: (id: number) => void;
-  onReload: () => void;
+const LIBRARY_GRID_CLASS =
+  "grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(116px,1fr))] sm:gap-3.5";
+
+interface ProfileBookCardProps {
+  item: ProfileBookItem;
+  overlay?: React.ReactNode;
 }
 
-const FAVORITES_GRID_CLASS =
-  "grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(128px,1fr))] sm:gap-4";
+const ProfileBookCard: React.FC<ProfileBookCardProps> = ({ item, overlay }) => {
+  const cover = (
+    <BookCover
+      title={item.title}
+      coverImage={item.coverImage}
+      className={
+        item.available
+          ? "transition-transform duration-500 group-hover:scale-105"
+          : "opacity-75"
+      }
+    />
+  );
 
-export function FavoritesTab({ state, onRemove, onReload }: FavoritesTabProps) {
-  const { items, hasLoaded, isLoading, removingId, error } = state;
-  const busy = isLoading || removingId !== null;
+  return (
+    <article className="group block w-full max-w-[124px] min-w-0">
+      <div className="relative aspect-[3/4.2] w-full overflow-hidden rounded-xl border border-slate-200/90 bg-slate-100 shadow-md shadow-slate-200/80 transition-all duration-300 group-hover:scale-[1.03] group-hover:shadow-xl group-hover:shadow-accent/15">
+        {item.available ? (
+          <Link
+            href={ROUTES.CUSTOMER.BOOK_DETAIL(item.id)}
+            aria-label={`Xem sách ${item.title}`}
+            className="block h-full w-full"
+          >
+            {cover}
+          </Link>
+        ) : (
+          cover
+        )}
+        {overlay}
+        {!item.available && (
+          <span className="absolute bottom-2 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-medium text-white backdrop-blur-sm">
+            Chưa khả dụng
+          </span>
+        )}
+      </div>
+
+      <div className="mt-1.5">
+        {item.available ? (
+          <Link
+            href={ROUTES.CUSTOMER.BOOK_DETAIL(item.id)}
+            title={item.title}
+            className="block truncate text-xs font-bold text-slate-900 transition-colors group-hover:text-accent"
+          >
+            {item.title}
+          </Link>
+        ) : (
+          <div
+            title={item.title}
+            className="truncate text-xs font-bold text-slate-400"
+          >
+            {item.title}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+};
+
+interface LibraryBooksState {
+  items: ProfileBookItem[];
+  hasLoaded: boolean;
+  isLoading: boolean;
+  error: string | null;
+}
+
+interface LibraryBooksSectionProps {
+  eyebrow: string;
+  title: string;
+  countText: string;
+  countClassName: string;
+  reloadAriaLabel: string;
+  loadingAriaLabel: string;
+  state: LibraryBooksState;
+  busy?: boolean;
+  onReload: () => void;
+  emptyIcon: React.ReactNode;
+  emptyTitle: string;
+  emptyDescription: string;
+  emptyActionLabel: string;
+  renderOverlay?: (item: ProfileBookItem) => React.ReactNode;
+}
+
+const LibraryBooksSection: React.FC<LibraryBooksSectionProps> = ({
+  eyebrow,
+  title,
+  countText,
+  countClassName,
+  reloadAriaLabel,
+  loadingAriaLabel,
+  state,
+  busy = state.isLoading,
+  onReload,
+  emptyIcon,
+  emptyTitle,
+  emptyDescription,
+  emptyActionLabel,
+  renderOverlay,
+}) => {
+  const { items, hasLoaded, isLoading, error } = state;
 
   return (
     <div className="space-y-6">
       <TabHeader
-        eyebrow="Thư viện cá nhân"
-        title="Sách yêu thích"
+        eyebrow={eyebrow}
+        title={title}
         aside={
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            {hasLoaded && (
-              <span className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-500">
-                {items.length} cuốn sách
-              </span>
-            )}
+            {hasLoaded && <span className={countClassName}>{countText}</span>}
             <button
               type="button"
               onClick={onReload}
               disabled={busy}
-              aria-label="Tải lại sách yêu thích"
+              aria-label={reloadAriaLabel}
               className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:border-rose-300 hover:text-accent disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
             >
               <RefreshCw
@@ -80,183 +171,108 @@ export function FavoritesTab({ state, onRemove, onReload }: FavoritesTabProps) {
         !error && (
           <div
             role="status"
-            aria-label="Đang tải sách yêu thích"
-            className={FAVORITES_GRID_CLASS}
+            aria-label={loadingAriaLabel}
+            className={LIBRARY_GRID_CLASS}
           >
-            {Array.from({ length: 5 }, (_, index) => (
+            {Array.from({ length: 6 }, (_, index) => (
               <div
                 key={index}
-                className="w-full max-w-[156px] animate-pulse motion-reduce:animate-none"
+                className="w-full max-w-[124px] animate-pulse motion-reduce:animate-none"
               >
                 <div className="aspect-[3/4.2] w-full rounded-xl border border-slate-200 bg-slate-200" />
-                <div className="mt-2 h-3.5 w-3/4 rounded bg-slate-200" />
+                <div className="mt-1.5 h-3.5 w-3/4 rounded bg-slate-200" />
               </div>
             ))}
-            <span className="sr-only">Đang tải sách yêu thích…</span>
+            <span className="sr-only">{loadingAriaLabel}…</span>
           </div>
         )
       ) : items.length === 0 ? (
         <EmptyState
-          icon={<Heart className="h-8 w-8" />}
-          title="Chưa có cuốn sách nào trong danh sách yêu thích"
-          description="Khám phá kho sách nói và bấm nút tim để lưu lại những cuốn sách bạn yêu thích."
-          action={<BrowseBooksLink label="Khám phá sách nói ngay" />}
+          icon={emptyIcon}
+          title={emptyTitle}
+          description={emptyDescription}
+          action={<BrowseBooksLink label={emptyActionLabel} />}
         />
       ) : (
-        <div className={FAVORITES_GRID_CLASS}>
-          {items.map((item) => {
-            const cover = (
-              <BookCover
-                title={item.title}
-                coverImage={item.coverImage}
-                className={
-                  item.available
-                    ? "transition-transform duration-500 group-hover:scale-105"
-                    : "opacity-75"
-                }
-              />
-            );
-
-            return (
-              <article
-                key={item.id}
-                className="group block w-full max-w-[156px] min-w-0"
-              >
-                <div className="relative aspect-[3/4.2] w-full overflow-hidden rounded-xl border border-slate-200/90 bg-slate-100 shadow-md shadow-slate-200/80 transition-all duration-300 group-hover:scale-[1.03] group-hover:shadow-xl group-hover:shadow-accent/15">
-                  {item.available ? (
-                    <Link
-                      href={ROUTES.CUSTOMER.BOOK_DETAIL(item.id)}
-                      aria-label={`Xem sách ${item.title}`}
-                      className="block h-full w-full"
-                    >
-                      {cover}
-                    </Link>
-                  ) : (
-                    cover
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => onRemove(item.id)}
-                    disabled={busy}
-                    aria-label={`Bỏ yêu thích ${item.title}`}
-                    title="Bỏ yêu thích"
-                    className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-accent shadow-sm transition-colors hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
-                  >
-                    {removingId === item.id ? (
-                      <Spinner className="h-3 w-3" />
-                    ) : (
-                      <X className="h-3.5 w-3.5" />
-                    )}
-                  </button>
-
-                  {!item.available && (
-                    <span className="absolute bottom-2 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-medium text-white backdrop-blur-sm">
-                      Chưa khả dụng
-                    </span>
-                  )}
-                </div>
-
-                <div className="mt-2">
-                  {item.available ? (
-                    <Link
-                      href={ROUTES.CUSTOMER.BOOK_DETAIL(item.id)}
-                      title={item.title}
-                      className="block truncate text-xs font-bold text-slate-900 transition-colors group-hover:text-accent"
-                    >
-                      {item.title}
-                    </Link>
-                  ) : (
-                    <div
-                      title={item.title}
-                      className="truncate text-xs font-bold text-slate-400"
-                    >
-                      {item.title}
-                    </div>
-                  )}
-                </div>
-              </article>
-            );
-          })}
+        <div className={LIBRARY_GRID_CLASS}>
+          {items.map((item) => (
+            <ProfileBookCard
+              key={item.id}
+              item={item}
+              overlay={renderOverlay?.(item)}
+            />
+          ))}
         </div>
       )}
     </div>
   );
+};
+
+interface FavoritesTabProps {
+  state: FavoriteBooksState;
+  onRemove: (id: number) => void;
+  onReload: () => void;
 }
 
-export const PurchasedTab: React.FC<{ items: PurchasedBookItem[] }> = ({
-  items,
-}) => (
-  <div className="space-y-6">
-    <TabHeader
+export function FavoritesTab({ state, onRemove, onReload }: FavoritesTabProps) {
+  const { items, isLoading, removingId } = state;
+  const busy = isLoading || removingId !== null;
+
+  return (
+    <LibraryBooksSection
+      eyebrow="Thư viện cá nhân"
+      title="Sách yêu thích"
+      countText={`${items.length} cuốn sách`}
+      countClassName="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-500"
+      reloadAriaLabel="Tải lại sách yêu thích"
+      loadingAriaLabel="Đang tải sách yêu thích"
+      state={state}
+      busy={busy}
+      onReload={onReload}
+      emptyIcon={<Heart className="h-8 w-8" />}
+      emptyTitle="Chưa có cuốn sách nào trong danh sách yêu thích"
+      emptyDescription="Khám phá kho sách nói và bấm nút tim để lưu lại những cuốn sách bạn yêu thích."
+      emptyActionLabel="Khám phá sách nói ngay"
+      renderOverlay={(item) => (
+        <button
+          type="button"
+          onClick={() => onRemove(item.id)}
+          disabled={busy}
+          aria-label={`Bỏ yêu thích ${item.title}`}
+          title="Bỏ yêu thích"
+          className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-accent shadow-sm transition-colors hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          {removingId === item.id ? (
+            <Spinner className="h-3 w-3" />
+          ) : (
+            <X className="h-3.5 w-3.5" />
+          )}
+        </button>
+      )}
+    />
+  );
+}
+
+interface PurchasedTabProps {
+  state: PurchasedBooksState;
+  onReload: () => void;
+}
+
+export function PurchasedTab({ state, onReload }: PurchasedTabProps) {
+  return (
+    <LibraryBooksSection
       eyebrow="Thư viện bản quyền"
       title="Sách đã mua"
-      aside={
-        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl self-start sm:self-auto">
-          {items.length} cuốn đã sở hữu
-        </span>
-      }
+      countText={`${state.items.length} cuốn đã sở hữu`}
+      countClassName="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700"
+      reloadAriaLabel="Tải lại sách đã mua"
+      loadingAriaLabel="Đang tải sách đã mua"
+      state={state}
+      onReload={onReload}
+      emptyIcon={<BookOpen className="h-8 w-8" />}
+      emptyTitle="Bạn chưa mua cuốn sách bản quyền nào"
+      emptyDescription="Mua sách để sở hữu trọn bộ audio chất lượng cao."
+      emptyActionLabel="Xem kho sách nói"
     />
-
-    {items.length === 0 ? (
-      <EmptyState
-        icon={<BookOpen className="w-8 h-8" />}
-        title="Bạn chưa mua cuốn sách bản quyền nào"
-        description="Mua sách để sở hữu trọn bộ audio chất lượng cao."
-        action={<BrowseBooksLink label="Xem kho sách nói" />}
-      />
-    ) : (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="p-4 rounded-2xl border border-slate-200/90 hover:border-emerald-300 hover:shadow-lg transition-all duration-300 bg-white flex gap-4 items-center group"
-          >
-            <div className="w-20 h-28 flex-shrink-0 rounded-xl overflow-hidden shadow-md bg-slate-100">
-              <BookCover
-                title={item.title}
-                author={item.author}
-                coverImage={item.coverImage}
-              />
-            </div>
-
-            <div className="flex-1 min-w-0 space-y-1.5">
-              <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Đã mua ✓
-                </span>
-                <span className="text-[10px] text-slate-400 font-mono">
-                  {item.orderCode}
-                </span>
-              </div>
-              <Link href={ROUTES.CUSTOMER.BOOK_DETAIL(item.id)}>
-                <h4
-                  className="font-bold text-sm text-slate-900 group-hover:text-accent transition-colors truncate"
-                  title={item.title}
-                >
-                  {item.title}
-                </h4>
-              </Link>
-              <p className="text-xs text-slate-500 truncate">{item.author}</p>
-              <div className="text-[11px] text-slate-400 flex items-center gap-3 pt-1">
-                <span>Ngày mua: {item.purchaseDate}</span>
-                <span>•</span>
-                <span className="font-semibold text-slate-700">
-                  {item.totalChapters} chương
-                </span>
-              </div>
-              <div className="pt-2">
-                <Link
-                  href={ROUTES.CUSTOMER.BOOK_DETAIL(item.id)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold shadow-sm transition-all"
-                >
-                  Nghe trọn bộ <Headphones className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    )}
-  </div>
-);
+  );
+}

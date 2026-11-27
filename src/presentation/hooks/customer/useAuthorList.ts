@@ -5,7 +5,7 @@ import { authorService } from '@/src/infrastructure/api/services';
 import { getApiErrorMessage } from '@/src/shared/utils/error.utils';
 import { useAsyncData } from '../common';
 
-export const useAuthorList = (keyword: string, pageSize = 8) => {
+export const useAuthorList = (keyword: string, pageSize = 10) => {
   const search = keyword.trim();
   const [debouncedSearch, setDebouncedSearch] = useState(search);
   useEffect(() => {
@@ -28,6 +28,7 @@ export const useAuthorList = (keyword: string, pageSize = 8) => {
 
   return {
     authors: isPending ? [] : data?.content ?? [],
+    total: data?.total ?? 0,
     totalPage: data?.totalPage ?? 0,
     page,
     isLoading: isPending,

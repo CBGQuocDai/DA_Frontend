@@ -2,9 +2,8 @@ export { ProfileSidebar } from "./ProfileSidebar";
 export { ProfileInfoTab } from "./ProfileInfoTab";
 export { ChangePasswordTab } from "./ChangePasswordTab";
 export { FavoritesTab, PurchasedTab } from "./LibraryTabs";
-export { MOCK_PURCHASED } from "./profile.mock";
 export type {
   ProfileTab,
+  ProfileBookItem,
   FavoriteBookItem,
-  PurchasedBookItem,
 } from "./profile.types";

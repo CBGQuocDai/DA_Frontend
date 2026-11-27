@@ -90,31 +90,34 @@ export const ChangePasswordTab: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6 max-w-lg">
-      <TabHeader
-        eyebrow="Bảo mật tài khoản"
-        title="Đổi mật khẩu"
-        // description="Nên sử dụng mật khẩu mạnh kết hợp chữ hoa, chữ thường và chữ số"
-      />
+    <div className="space-y-6">
+      <TabHeader eyebrow="Bảo mật tài khoản" title="Đổi mật khẩu" />
 
-      {message && <FormNotice message={message} />}
+      <form
+        onSubmit={handleSubmit}
+        aria-busy={isSubmitting}
+        className="w-full space-y-5"
+      >
+        {message && <FormNotice message={message} />}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {fields.map((field) => (
-          <ProfileField key={field.label} label={field.label} required>
-            <input
-              type="password"
-              value={field.value}
-              onChange={(e) => field.onChange(e.target.value)}
-              required
-              placeholder={field.placeholder}
-              autoComplete={field.autoComplete}
-              className={profileInputClass}
-            />
-          </ProfileField>
-        ))}
+        <div className="space-y-5">
+          {fields.map((field) => (
+            <ProfileField key={field.label} label={field.label} required>
+              <input
+                type="password"
+                value={field.value}
+                onChange={(e) => field.onChange(e.target.value)}
+                disabled={isSubmitting}
+                required
+                placeholder={field.placeholder}
+                autoComplete={field.autoComplete}
+                className={profileInputClass}
+              />
+            </ProfileField>
+          ))}
+        </div>
 
-        <div className="pt-3 flex justify-end">
+        <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
           <SubmitButton isLoading={isSubmitting} loadingText="Đang cập nhật...">
             Cập nhật mật khẩu
           </SubmitButton>
