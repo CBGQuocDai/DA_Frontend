@@ -6,7 +6,7 @@ import { createCustomerSessionStorage } from "@/src/infrastructure/storage/custo
 const storage = createCustomerSessionStorage();
 let nextInstance = 0;
 
-/** Nối use case với HTTP, phiên đăng nhập và bộ sinh ID ở một nơi. */
+/** Nối use case với HTTP và phiên đăng nhập ở một nơi. */
 export const chapterChat = {
   getSessionSnapshot: storage.getToken,
   subscribeSession: (listener: () => void) =>
@@ -17,7 +17,6 @@ export const chapterChat = {
       createChapterChatRepository(scope, token, () => {
         if (storage.getToken() === token) storage.clear();
       }),
-      () => crypto.randomUUID(),
     ),
   }),
 };

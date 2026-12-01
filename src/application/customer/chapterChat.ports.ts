@@ -1,44 +1,20 @@
 import type {
   ChapterChatConversation,
   ChapterChatMessage,
-  ChapterChatSource,
 } from "@/src/domain/customer/chapterChat";
 
-export interface ChapterChatPage<T> {
-  content: T[];
-  page: number;
-  totalPage: number;
-}
 export interface ChapterChatRequest {
-  clientMessageId: string;
   message: string;
-  retry: boolean;
-}
-export interface ChapterChatHistory {
-  conversation: ChapterChatConversation;
-  contentChanged: boolean;
-  messages: ChapterChatPage<ChapterChatMessage>;
-}
-export interface ChapterChatExchange {
-  source: ChapterChatSource;
-  message: ChapterChatMessage;
 }
 
 /** Application nhận port, không biết fetch, Bearer token hoặc localStorage. */
 export interface ChapterChatRepository {
-  conversations(
-    page: number,
-    signal: AbortSignal,
-  ): Promise<ChapterChatPage<ChapterChatConversation>>;
+  conversations(signal: AbortSignal): Promise<ChapterChatConversation[]>;
   create(signal: AbortSignal): Promise<ChapterChatConversation>;
-  history(
-    id: string,
-    page: number,
-    signal: AbortSignal,
-  ): Promise<ChapterChatHistory>;
+  messages(id: number, signal: AbortSignal): Promise<ChapterChatMessage[]>;
   send(
-    id: string,
+    id: number,
     request: ChapterChatRequest,
     signal: AbortSignal,
-  ): Promise<ChapterChatExchange>;
+  ): Promise<ChapterChatMessage>;
 }

@@ -23,7 +23,7 @@ interface ChapterGridProps {
   isPlaying: boolean;
   onPlay: (chapter: Chapter, index: number) => void;
   onLocked: () => void;
-  onAskAI?: (chapter: Chapter) => void;
+  // onAskAI?: (chapter: Chapter) => void;
 }
 
 export const ChapterGrid: React.FC<ChapterGridProps> = ({
@@ -40,7 +40,7 @@ export const ChapterGrid: React.FC<ChapterGridProps> = ({
   isPlaying,
   onPlay,
   onLocked,
-  onAskAI,
+  // onAskAI,
 }) => (
   <DetailSection
     title="Danh sách chương"
@@ -145,13 +145,13 @@ export const ChapterGrid: React.FC<ChapterGridProps> = ({
                 </div>
               </button>
 
-              {onAskAI && (
+              {/* {onAskAI && (
                 <ChapterChatButton
                   chapterTitle={chapter.title}
                   onClick={() => onAskAI(chapter)}
                   disabled={isAccessLoading}
                 />
-              )}
+              )} */}
 
               <button
                 type="button"

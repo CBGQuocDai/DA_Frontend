@@ -6,7 +6,7 @@ import { Mail, Phone } from "lucide-react";
 import { BrandLogo } from "./CustomerHeader";
 import { CUSTOMER_NAV_LINKS } from "./navLinks";
 
-const HOTLINE = "1900 6868";
+const HOTLINE = "+(84) 0327 082 836";
 const SUPPORT_EMAIL = "cskh@audiobook.vn";
 
 const FooterHeading: React.FC<{ children: React.ReactNode }> = ({

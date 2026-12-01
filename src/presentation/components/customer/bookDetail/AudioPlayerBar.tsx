@@ -524,9 +524,9 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                 )}
               </PopoverButton>
               <PopoverPanel className={`${panelClass} w-52 p-4`}>
-                <p className="mb-3 text-[11px] font-bold text-slate-900">
+                {/* <p className="mb-3 text-[11px] font-bold text-slate-900">
                   Âm lượng
-                </p>
+                </p> */}
                 <div className="flex items-center gap-2">
                   <button
                     type="button"

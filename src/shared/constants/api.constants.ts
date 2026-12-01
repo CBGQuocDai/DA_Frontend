@@ -20,8 +20,8 @@ export const API_ENDPOINTS = {
   CHAPTER_CHAT: {
     CONVERSATIONS: (bookId: Id, chapterId: Id) =>
       `/customer/books/${bookId}/chapters/${chapterId}/chat/conversations`,
-    MESSAGES: (conversationId: string) =>
-      `/customer/chat/conversations/${encodeURIComponent(conversationId)}/messages`,
+    MESSAGES: (conversationId: number) =>
+      `/customer/chat/conversations/${conversationId}/messages`,
   },
   // AdminController
   ADMIN: {

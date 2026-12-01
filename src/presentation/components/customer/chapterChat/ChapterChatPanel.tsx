@@ -13,24 +13,17 @@ import {
   BookOpen,
   Check,
   ChevronDown,
-  Clock3,
   LoaderCircle,
   MessageCircle,
   Pause,
   Play,
   Plus,
-  RefreshCw,
   Sparkles,
   X,
 } from "lucide-react";
 import type { Chapter } from "@/src/shared/types";
-import type { ChapterChatMessage } from "@/src/domain/customer/chapterChat";
 import { ROUTES } from "@/src/shared/constants";
-import {
-  canRetryChapterChatMessage,
-  isChapterChatProcessing,
-  MAX_CHAPTER_CHAT_QUESTION_LENGTH,
-} from "@/src/domain/customer/chapterChat";
+import { MAX_CHAPTER_CHAT_QUESTION_LENGTH } from "@/src/domain/customer/chapterChat";
 import { chapterChatErrorMessage } from "@/src/presentation/utils/customer/chapterChatErrorMessage";
 import { useChapterChat } from "@/src/presentation/hooks/customer/useChapterChat";
 import { ChapterChatAnswer } from "./ChapterChatAnswer";
@@ -45,13 +38,16 @@ interface Props {
   onBuy: () => void;
   playback?: { title: string; isPlaying: boolean; toggle: () => void };
 }
+
 const button =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45";
+
 const prompts = [
   "Tóm tắt 5 ý chính của chương",
   "Giải thích nội dung chương dễ hiểu hơn",
   "Cho tôi một ví dụ minh họa",
 ];
+
 const dateLabel = (date: string) =>
   new Intl.DateTimeFormat("vi-VN", {
     day: "2-digit",
@@ -67,6 +63,7 @@ export default function ChapterChatPanel(props: Props) {
     props.isUnlocked && !props.isAccessLoading,
   );
   const isCustomer = auth.user?.role === "CUSTOMER";
+
   return (
     <Dialog open onClose={props.onClose} className="relative z-[70]">
       <DialogBackdrop
@@ -85,7 +82,7 @@ export default function ChapterChatPanel(props: Props) {
               </div>
               <div className="min-w-0 flex-1">
                 <DialogTitle className="text-lg font-extrabold tracking-tight text-slate-900">
-                  Cùng hiểu sâu hơn
+                  Hỏi đáp AI
                 </DialogTitle>
               </div>
               <button
@@ -104,7 +101,7 @@ export default function ChapterChatPanel(props: Props) {
                   {props.bookTitle}
                 </p>
                 <p className="mt-0.5 line-clamp-2 text-xs font-semibold leading-5 text-slate-800">
-                  {state.conversation?.chapterTitle ?? props.chapter.title}
+                  {props.chapter.title}
                 </p>
               </div>
             </div>
@@ -186,6 +183,7 @@ export default function ChapterChatPanel(props: Props) {
               key={controller.instanceId}
               controller={controller}
               state={state}
+              chapterTitle={props.chapter.title}
             />
           ) : (
             <Feedback loading title="Đang mở trợ lý AI…" />
@@ -197,12 +195,15 @@ export default function ChapterChatPanel(props: Props) {
 }
 
 type Session = ReturnType<typeof useChapterChat>;
+
 function Workspace({
   controller,
   state,
+  chapterTitle,
 }: {
   controller: NonNullable<Session["controller"]>;
   state: Session["state"];
+  chapterTitle: string;
 }) {
   const [draft, setDraft] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
@@ -210,28 +211,16 @@ function Workspace({
   const stick = useRef(true);
   const inputId = useId();
   const last = state.messages.at(-1);
-  const processing = isChapterChatProcessing(state.messages);
-  const busy = state.isSending || Boolean(state.pending);
-  const disabled =
-    state.isLoading ||
-    busy ||
-    processing ||
-    state.contentChanged ||
-    Boolean(state.blocked);
-  const localOnly =
-    state.pending &&
-    !state.messages.some(
-      (message) => message.clientMessageId === state.pending?.clientMessageId,
-    );
+  const disabled = state.isLoading || state.isSending || Boolean(state.blocked);
 
   useEffect(() => {
-    if (stick.current && scroller.current)
+    if (stick.current && scroller.current) {
       scroller.current.scrollTop = scroller.current.scrollHeight;
+    }
   }, [
     state.conversation?.id,
     last?.id,
-    last?.answer,
-    state.pending?.clientMessageId,
+    state.pendingQuestion,
     state.isLoading,
     state.isSending,
   ]);
@@ -240,19 +229,11 @@ function Workspace({
     if (disabled || !draft.trim()) return;
     const question = draft.trim();
     stick.current = true;
-    if (await controller.send(question))
+    if (await controller.send(question)) {
       setDraft((value) => (value.trim() === question ? "" : value));
+    }
   };
-  const loadOlder = async () => {
-    const node = scroller.current;
-    const height = node?.scrollHeight ?? 0;
-    const top = node?.scrollTop ?? 0;
-    await controller.loadOlder();
-    requestAnimationFrame(() => {
-      if (node && scroller.current === node)
-        node.scrollTop = node.scrollHeight - height + top;
-    });
-  };
+
   return (
     <>
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-100 bg-white px-5 py-2.5 sm:px-6">
@@ -260,10 +241,12 @@ function Workspace({
           <span className="sr-only">Chọn cuộc trò chuyện</span>
           <select
             value={state.conversation?.id ?? ""}
-            disabled={state.isLoading || busy || !state.conversations.length}
+            disabled={
+              state.isLoading || state.isSending || !state.conversations.length
+            }
             onChange={(event) => {
               stick.current = true;
-              void controller.select(event.target.value);
+              void controller.select(Number(event.target.value));
             }}
             className="h-10 w-full appearance-none truncate rounded-xl bg-slate-50 pl-3 pr-8 text-xs text-slate-700 outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
           >
@@ -272,7 +255,8 @@ function Workspace({
             )}
             {state.conversations.map((conversation, index) => (
               <option key={conversation.id} value={conversation.id}>
-                Trao đổi {index + 1} · {dateLabel(conversation.createdAt)}
+                Trao đổi {state.conversations.length - index} ·{" "}
+                {dateLabel(conversation.createdAt)}
               </option>
             ))}
           </select>
@@ -287,14 +271,14 @@ function Workspace({
             stick.current = true;
             void controller.newConversation();
           }}
-          disabled={state.isLoading || busy}
+          disabled={state.isLoading || state.isSending}
           className={`${button} border border-rose-100 text-accent hover:bg-accent-light`}
           title="Bắt đầu cuộc trò chuyện mới"
         >
           <Plus size={15} />
           <span>Mới</span>
         </button>
-        <button
+        {/* <button
           type="button"
           onClick={() => {
             void controller.refresh();
@@ -304,45 +288,23 @@ function Workspace({
           aria-label="Tải lại kết quả hỏi đáp"
         >
           <RefreshCw size={16} />
-        </button>
-        {state.canLoadConversations && (
-          <button
-            type="button"
-            disabled={state.isLoadingConversations || busy}
-            onClick={() => {
-              void controller.loadConversations();
-            }}
-            className="w-full text-left text-[11px] font-semibold text-accent hover:underline"
-          >
-            {state.isLoadingConversations
-              ? "Đang tải…"
-              : "Xem thêm cuộc trò chuyện"}
-          </button>
-        )}
+        </button> */}
       </div>
 
-      {state.contentChanged && (
-        <div
-          role="status"
-          className="shrink-0 border-b border-amber-100 bg-amber-50 px-5 py-3 text-xs leading-5 text-amber-900"
-        >
-          Nội dung chương đã được cập nhật. Bạn vẫn có thể đọc trao đổi cũ; chọn{" "}
-          <strong>Mới</strong> để tiếp tục với nội dung hiện tại.
-        </div>
-      )}
-      {state.error && !state.contentChanged && (
+      {state.error && (
         <div
           role="alert"
           className="shrink-0 border-b border-rose-100 bg-rose-50 px-5 py-3 text-xs leading-5 text-rose-800"
         >
           <p>{chapterChatErrorMessage(state.error)}</p>
-          {!state.pending && !state.isSending && (
+          {!state.isSending && (
             <button
               type="button"
               onClick={() => {
-                void (state.conversation
-                  ? controller.refresh()
-                  : controller.start());
+                void (state.error === "conversationMissing" ||
+                !state.conversation
+                  ? controller.start()
+                  : controller.refresh());
               }}
               className="mt-1 font-bold underline"
             >
@@ -371,26 +333,7 @@ function Workspace({
           </div>
         ) : (
           <>
-            {state.olderPage !== null && (
-              <div className="mb-5 text-center">
-                <button
-                  type="button"
-                  disabled={state.isLoadingOlder || state.isSending}
-                  onClick={() => {
-                    void loadOlder();
-                  }}
-                  className={`${button} border border-slate-200 bg-white text-slate-500 hover:border-accent`}
-                >
-                  {state.isLoadingOlder ? (
-                    <LoaderCircle size={14} className="animate-spin" />
-                  ) : (
-                    <Clock3 size={14} />
-                  )}
-                  Xem trao đổi trước
-                </button>
-              </div>
-            )}
-            {!state.messages.length && !state.pending && (
+            {!state.messages.length && !state.pendingQuestion && (
               <div className="flex min-h-[230px] flex-col justify-center pb-5">
                 <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-[20px] bg-rose-100/70 text-accent">
                   <MessageCircle size={26} />
@@ -431,31 +374,21 @@ function Workspace({
               {state.messages.map((message) => (
                 <div key={message.id} className="space-y-3">
                   <Question text={message.message} />
-                  <Answer
-                    message={message}
-                    pending={
-                      state.pending?.clientMessageId === message.clientMessageId
-                    }
-                    sending={state.isSending}
-                    source={state.conversation?.chapterTitle ?? ""}
-                    onRetry={() => {
-                      void controller.retry(message);
-                    }}
-                    onRecover={() => {
-                      void controller.recover();
-                    }}
-                  />
+                  <Answer text={message.answer} source={chapterTitle} />
                 </div>
               ))}
-              {localOnly && state.pending && (
+              {state.pendingQuestion && (
                 <div className="space-y-3">
-                  <Question text={state.pending.message} />
-                  <Pending
-                    sending={state.isSending}
-                    onRecover={() => {
-                      void controller.recover();
-                    }}
-                  />
+                  <Question text={state.pendingQuestion} />
+                  <div className="ml-9 rounded-xl border border-rose-100 bg-rose-50/50 px-3 py-3 text-xs leading-5 text-slate-600">
+                    <p className="flex items-center gap-2">
+                      <LoaderCircle
+                        size={15}
+                        className="animate-spin text-accent"
+                      />
+                      Đang gửi câu hỏi và chờ AI trả lời…
+                    </p>
+                  </div>
                 </div>
               )}
             </div>
@@ -482,11 +415,7 @@ function Workspace({
             disabled={disabled}
             maxLength={MAX_CHAPTER_CHAT_QUESTION_LENGTH}
             rows={2}
-            placeholder={
-              state.contentChanged
-                ? "Bắt đầu cuộc trò chuyện mới để hỏi tiếp…"
-                : "Hỏi về chương này…"
-            }
+            placeholder="Hỏi về chương này…"
             className="max-h-32 min-h-12 w-full resize-none bg-transparent px-1 py-1 text-sm leading-6 text-slate-800 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed"
             onKeyDown={(event) => {
               if (
@@ -499,7 +428,7 @@ function Workspace({
               }
             }}
           />
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-end gap-2">
             <button
               type="submit"
               disabled={disabled || !draft.trim()}
@@ -531,104 +460,28 @@ function Question({ text }: { text: string }) {
     </div>
   );
 }
-function Answer({
-  message,
-  pending,
-  sending,
-  source,
-  onRetry,
-  onRecover,
-}: {
-  message: ChapterChatMessage;
-  pending: boolean;
-  sending: boolean;
-  source: string;
-  onRetry: () => void;
-  onRecover: () => void;
-}) {
-  if (pending) return <Pending sending={sending} onRecover={onRecover} />;
-  if (message.status === "COMPLETED" && message.answer)
-    return (
-      <div className="flex gap-2.5">
-        <span
-          className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-accent-light text-accent"
-          aria-hidden="true"
-        >
-          <Sparkles size={15} />
-        </span>
-        <article className="min-w-0 flex-1">
-          <span className="sr-only">Trợ lý AI: </span>
-          <ChapterChatAnswer text={message.answer} />
-          <p className="mt-2 flex items-center gap-1 text-[10px] text-slate-400">
-            <Check size={12} />
-            <span>Nguồn chương: {source}</span>
-          </p>
-        </article>
-      </div>
-    );
-  const retryable = canRetryChapterChatMessage(message);
+
+function Answer({ text, source }: { text: string; source: string }) {
   return (
-    <div className="ml-9 rounded-xl border border-slate-100 bg-white p-3 text-xs leading-5 text-slate-500">
-      <p className="flex items-start gap-2">
-        {message.status === "PROCESSING" ? (
-          <LoaderCircle
-            size={15}
-            className="mt-0.5 shrink-0 animate-spin text-accent"
-          />
-        ) : (
-          <MessageCircle size={15} className="mt-0.5 shrink-0 text-rose-500" />
-        )}
-        <span>
-          {message.status === "PROCESSING"
-            ? "AI đang đọc chương và chuẩn bị câu trả lời…"
-            : chapterChatErrorMessage(message.failure ?? "unknown")}
-        </span>
-      </p>
-      {retryable && (
-        <button
-          type="button"
-          disabled={sending}
-          onClick={onRetry}
-          className="mt-2 inline-flex items-center gap-1 font-semibold text-accent hover:underline disabled:opacity-40"
-        >
-          <RefreshCw size={13} />
-          Thử lại câu hỏi này
-        </button>
-      )}
+    <div className="flex gap-2.5">
+      <span
+        className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-accent-light text-accent"
+        aria-hidden="true"
+      >
+        <Sparkles size={15} />
+      </span>
+      <article className="min-w-0 flex-1">
+        <span className="sr-only">Trợ lý AI: </span>
+        <ChapterChatAnswer text={text} />
+        <p className="mt-2 flex items-center gap-1 text-[10px] text-slate-400">
+          <Check size={12} />
+          <span>Nguồn chương: {source}</span>
+        </p>
+      </article>
     </div>
   );
 }
-function Pending({
-  sending,
-  onRecover,
-}: {
-  sending: boolean;
-  onRecover: () => void;
-}) {
-  return (
-    <div className="ml-9 rounded-xl border border-rose-100 bg-rose-50/50 px-3 py-3 text-xs leading-5 text-slate-600">
-      <p className="flex items-center gap-2">
-        {sending ? (
-          <LoaderCircle size={15} className="animate-spin text-accent" />
-        ) : (
-          <Clock3 size={15} className="text-accent" />
-        )}
-        {sending
-          ? "Đang gửi câu hỏi và chờ AI trả lời…"
-          : "Kết nối bị gián đoạn. Lượt gửi của bạn đang chờ được xác nhận."}
-      </p>
-      {!sending && (
-        <button
-          type="button"
-          onClick={onRecover}
-          className="mt-2 font-bold text-accent hover:underline"
-        >
-          Kiểm tra kết quả
-        </button>
-      )}
-    </div>
-  );
-}
+
 function Feedback({
   title,
   message,

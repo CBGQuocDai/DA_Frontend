@@ -293,7 +293,7 @@ export const CustomerBookDetailPage: React.FC<{ bookId: number }> = ({
             </button>
           </div>
         )}
-        {isReady && !isAuthenticated && (
+        {/* {isReady && !isAuthenticated && (
           <p className="text-sm text-slate-500">
             <Link
               href={ROUTES.CUSTOMER.LOGIN_THEN(
@@ -305,7 +305,7 @@ export const CustomerBookDetailPage: React.FC<{ bookId: number }> = ({
             </Link>{" "}
             để lưu vị trí nghe trên tài khoản.
           </p>
-        )}
+        )} */}
         {playbackState.error && !activeChapter && (
           <p role="alert" className="text-sm text-red-600">
             {playbackState.error}
@@ -331,7 +331,6 @@ export const CustomerBookDetailPage: React.FC<{ bookId: number }> = ({
           isPlaying={player.isPlaying}
           onPlay={playChapter}
           onLocked={payment.openPayment}
-          onAskAI={(chapter) => setChatTarget({ bookId, chapter })}
         />
 
         <BookReviews
@@ -399,7 +398,7 @@ export const CustomerBookDetailPage: React.FC<{ bookId: number }> = ({
               ? () => navigateChapter("next")
               : undefined
           }
-          progressMessage={progressMessage}
+          // progressMessage={progressMessage}
           hasProgressError={Boolean(progress.error)}
           onRetryProgress={() => {
             void retryProgress();
