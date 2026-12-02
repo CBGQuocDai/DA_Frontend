@@ -127,11 +127,7 @@ export const VoiceTable = memo(function VoiceTable({
             )}
           </td>
           <td className="px-4 py-3.5 align-middle text-center">
-            {voice.exampleAudio ? (
-              <VoicePlayButton isActive={isActive} isPlaying={isPlaying} onClick={() => onTogglePlay(voice)} />
-            ) : (
-              <span className="text-xs text-text-muted italic">Chưa có file</span>
-            )}
+            <VoicePlayButton isActive={isActive} isPlaying={isPlaying} onClick={() => onTogglePlay(voice)} />
           </td>
           <td className="px-4 py-3.5 align-middle text-right pr-5">
             <button
