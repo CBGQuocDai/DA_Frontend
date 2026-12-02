@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import type { StatisticsMonth } from '@/src/shared/types';
 import { formatVnd } from '@/src/shared/utils';
 import { formatCompact, formatCount, niceCeil, parseMonth } from './format';
@@ -13,14 +13,14 @@ export const RangeToggle: React.FC<{ value: MonthRange; onChange: (range: MonthR
   value,
   onChange,
 }) => (
-  <div role="group" aria-label="Khoảng thời gian" className="inline-flex rounded-lg bg-bg p-0.5 border border-border">
+  <div role="group" aria-label="Số tháng hiển thị" className="inline-flex rounded-lg bg-bg p-0.5 border border-border">
     {MONTH_RANGES.map((range) => (
       <button
         key={range}
         type="button"
         onClick={() => onChange(range)}
         aria-pressed={value === range}
-        className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+        className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-accent ${
           value === range ? 'bg-surface text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
         }`}
       >
@@ -32,69 +32,94 @@ export const RangeToggle: React.FC<{ value: MonthRange; onChange: (range: MonthR
 
 const TICKS = 4;
 
+interface RevenueChartProps {
+  months: StatisticsMonth[];
+  /** Vị trí tháng đang được chọn trong `months` */
+  selected: number;
+  onSelect: (index: number) => void;
+  /** Tháng cuối chưa kết thúc: vẽ thêm khung nét đứt bằng doanh thu tháng trước để thấy còn cách bao xa */
+  inProgress: boolean;
+}
+
 /**
- * Doanh thu từng tháng dạng cột trên cùng một đường gốc; tháng hiện tại tô đậm, các tháng
- * trước nhạt hơn. Rê chuột hoặc focus vào một tháng để xem doanh thu và lượt mua.
+ * Cột doanh thu từng tháng. Mỗi cột là một nút: bấm hoặc dùng phím mũi tên để chọn tháng,
+ * phần chi tiết của tháng hiện ở cạnh biểu đồ.
  */
-export const RevenueChart: React.FC<{ months: StatisticsMonth[]; className?: string }> = ({
-  months,
-  className = 'h-60',
-}) => {
-  const [active, setActive] = useState<number | null>(null);
-  const max = niceCeil(Math.max(...months.map((m) => m.revenue), 0));
+export const RevenueChart: React.FC<RevenueChartProps> = ({ months, selected, onSelect, inProgress }) => {
+  const lastIndex = months.length - 1;
+  const target = inProgress && lastIndex > 0 ? months[lastIndex - 1].revenue : 0;
+  const max = niceCeil(Math.max(...months.map((m) => m.revenue), target, 0));
   const ticks = Array.from({ length: TICKS + 1 }, (_, i) => (max / TICKS) * (TICKS - i));
   const hasRevenue = months.some((m) => m.revenue > 0);
-  const hovered = active !== null ? months[active] : undefined;
+  const height = (value: number) => `${(value / max) * 100}%`;
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    const jump = e.key === 'Home' ? 0 : e.key === 'End' ? lastIndex : null;
+    if (!step && jump === null) return;
+    e.preventDefault();
+    const next = jump ?? Math.min(Math.max(selected + step, 0), lastIndex);
+    onSelect(next);
+    (e.currentTarget.parentElement?.parentElement?.children[next]?.firstElementChild as HTMLElement | null)?.focus();
+  };
 
   return (
-    <div className={`flex flex-col ${className}`}>
-      <div className="relative flex-1 flex min-h-0">
-        <div className="w-12 flex flex-col justify-between text-[11px] text-text-muted tabular-nums text-right pr-2 -my-1.5">
+    <div className="flex h-full min-h-64 flex-col">
+      <div className="relative flex min-h-0 flex-1">
+        <div className="-my-1.5 w-11 flex flex-col justify-between pr-2 text-right text-[11px] tabular-nums text-text-muted" aria-hidden="true">
           {ticks.map((tick) => (
             <span key={tick}>{hasRevenue ? formatCompact(tick) : tick === 0 ? '0' : ''}</span>
           ))}
         </div>
 
         <div className="relative flex-1">
-          <div className="absolute inset-0 flex flex-col justify-between pointer-events-none" aria-hidden="true">
+          <div className="pointer-events-none absolute inset-0 flex flex-col justify-between" aria-hidden="true">
             {ticks.map((tick) => (
               <div key={tick} className={`h-px ${tick === 0 ? 'bg-border' : 'bg-border-light'}`} />
             ))}
           </div>
 
           {!hasRevenue && (
-            <p className="absolute inset-0 flex items-center justify-center text-sm text-text-muted">
-              Chưa có doanh thu trong {months.length} tháng gần đây
+            <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-text-muted">
+              Chưa có đơn nào được thanh toán trong {months.length} tháng gần đây
             </p>
           )}
 
           <ol className="absolute inset-0 flex" aria-label={`Doanh thu ${months.length} tháng gần đây`}>
             {months.map((point, i) => {
               const label = parseMonth(point.month);
-              const isCurrent = i === months.length - 1;
+              const isSelected = i === selected;
+              const isRunning = inProgress && i === lastIndex;
               return (
-                <li key={point.month} className="flex-1 min-w-0">
+                <li key={point.month} className="min-w-0 flex-1">
                   <button
                     type="button"
-                    onMouseEnter={() => setActive(i)}
-                    onMouseLeave={() => setActive(null)}
-                    onFocus={() => setActive(i)}
-                    onBlur={() => setActive(null)}
-                    aria-label={`${label.long}: ${formatVnd(point.revenue)}, ${point.purchases} lượt mua`}
-                    className="group relative h-full w-full flex items-end justify-center rounded-md focus-visible:outline-2 focus-visible:outline-accent cursor-default"
+                    onClick={() => onSelect(i)}
+                    onKeyDown={onKeyDown}
+                    tabIndex={isSelected ? 0 : -1}
+                    aria-pressed={isSelected}
+                    aria-label={`${label.long}${isRunning ? ' (đang diễn ra)' : ''}: ${formatVnd(point.revenue)}, ${formatCount(point.purchases)} lượt mua`}
+                    className="group relative flex h-full w-full cursor-pointer items-end justify-center rounded-md focus-visible:outline-2 focus-visible:outline-accent"
                   >
                     <span
                       className={`absolute inset-x-0.5 inset-y-0 rounded-md transition-colors ${
-                        active === i ? 'bg-accent-light/70' : ''
+                        isSelected ? 'bg-accent-light' : 'group-hover:bg-border-light/70'
                       }`}
                       aria-hidden="true"
                     />
+                    {isRunning && target > 0 && (
+                      <span
+                        className="absolute bottom-0 w-[62%] max-w-10 rounded-t-md border-[1.5px] border-b-0 border-dashed border-accent/50"
+                        style={{ height: height(target) }}
+                        aria-hidden="true"
+                      />
+                    )}
                     {point.revenue > 0 && (
                       <span
-                        className={`relative w-full max-w-6 rounded-t-[4px] transition-colors ${
-                          isCurrent ? 'bg-accent' : 'bg-accent/45 group-hover:bg-accent/70'
+                        className={`relative w-[62%] max-w-10 rounded-t-md transition-colors ${
+                          isSelected ? 'bg-accent' : 'bg-accent/35 group-hover:bg-accent/55'
                         }`}
-                        style={{ height: `${Math.max((point.revenue / max) * 100, 1.5)}%` }}
+                        style={{ height: `max(${height(point.revenue)}, 3px)` }}
                         aria-hidden="true"
                       />
                     )}
@@ -103,39 +128,22 @@ export const RevenueChart: React.FC<{ months: StatisticsMonth[]; className?: str
               );
             })}
           </ol>
-
-          {hovered && active !== null && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg bg-text-primary px-3 py-2 text-xs text-white shadow-lg whitespace-nowrap"
-              style={{
-                left: `clamp(4.5rem, ${((active + 0.5) / months.length) * 100}%, calc(100% - 4.5rem))`,
-                top: `calc(${100 - (hovered.revenue / max) * 100}% - 8px)`,
-              }}
-            >
-              <p className="font-medium capitalize">{parseMonth(hovered.month).long}</p>
-              <p className="mt-0.5 tabular-nums">{formatVnd(hovered.revenue)}</p>
-              <p className="text-white/70">
-                {formatCount(hovered.purchases)} lượt mua
-              </p>
-            </div>
-          )}
         </div>
       </div>
 
-      <ol className="ml-12 mt-2 flex text-[11px] text-text-muted" aria-hidden="true">
+      <ol className="ml-11 mt-2 flex text-[11px] text-text-muted" aria-hidden="true">
         {months.map((point, i) => {
           const label = parseMonth(point.month);
           return (
             <li
               key={point.month}
-              className={`flex-1 min-w-0 text-center ${i === months.length - 1 ? 'font-semibold text-text-primary' : ''}`}
+              className={`min-w-0 flex-1 text-center ${i === selected ? 'font-semibold text-accent' : ''}`}
             >
               {label.short}
               {/* Ghi năm dưới nhãn đầu tiên và mỗi tháng 1, trừ khi tháng 1 nằm sát nhãn đầu */}
-              {(i === 0 || (label.month === 1 && i >= 2)) && (
-                <span className="block text-[10px] text-text-muted font-normal">{label.year}</span>
-              )}
+              <span className="block h-3.5 text-[10px] font-normal text-text-muted">
+                {(i === 0 || (label.month === 1 && i >= 2)) && label.year}
+              </span>
             </li>
           );
         })}

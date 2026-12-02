@@ -12,6 +12,17 @@ export const parseMonth = (key: string) => {
   return { year, month, short: `T${month}`, long: `tháng ${month}/${year}` };
 };
 
+/**
+ * Tháng `key` đã đi được bao nhiêu ngày tính đến `now` theo giờ máy, hoặc null khi tháng đó đã kết thúc.
+ * Backend chia tháng theo cùng múi giờ máy gửi lên, nên hai bên cùng hiểu "tháng này" là tháng nào.
+ * Dùng để không đem một tháng mới chạy vài ngày ra so với cả tháng trước.
+ */
+export const monthProgress = (key: string, now: Date) => {
+  const { year, month } = parseMonth(key);
+  if (now.getFullYear() !== year || now.getMonth() + 1 !== month) return null;
+  return { day: now.getDate(), days: new Date(year, month, 0).getDate() };
+};
+
 /** Phần trăm thay đổi, hoặc null khi không có gì để so sánh. */
 export const changePercent = (current: number, previous: number): number | null =>
   previous > 0 ? ((current - previous) / previous) * 100 : null;

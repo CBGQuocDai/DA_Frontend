@@ -4,36 +4,42 @@ import { useRef, useState } from 'react';
 import { RotateCw } from 'lucide-react';
 import { AdminLayout } from '@/src/presentation/layouts';
 import {
-  BestsellersSection,
+  BestsellersTab,
   OverviewTab,
-  RevenueTab,
   STAT_TABS,
   type MonthRange,
   type StatTab,
 } from '@/src/presentation/components/admin/statistics';
 import { ErrorState } from '@/src/presentation/components/common';
-import { useBestsellers, useStatistics } from '@/src/presentation/hooks/admin';
+import { useBestsellerBooks, useBestsellers, useStatistics } from '@/src/presentation/hooks/admin';
 import type { BestsellerPeriod } from '@/src/shared/types';
 import { getApiErrorMessage } from '@/src/shared/utils';
 
 const Skeleton = ({ className }: { className: string }) => (
-  <div className={`rounded-xl border border-border bg-surface animate-pulse motion-reduce:animate-none ${className}`} />
+  <div className={`rounded-2xl border border-border bg-surface animate-pulse motion-reduce:animate-none ${className}`} />
 );
 
-/** Trang thống kê của admin: tab Tổng quan (kèm mục bán chạy) và tab Doanh thu. */
+/** Trang thống kê của admin: tab Tổng quan & doanh thu và tab Bán chạy theo kỳ. */
 export const ViewStatisticPage = () => {
   const [tab, setTab] = useState<StatTab>('overview');
   const [range, setRange] = useState<MonthRange>(12);
   const [period, setPeriod] = useState<BestsellerPeriod>('MONTH');
-  // Cả hai nằm ở đây chứ không nằm trong tab, nên đổi tab không tải lại và không quên kỳ đã chọn
+  const [bookPage, setBookPage] = useState(0);
+  // Tất cả nằm ở đây chứ không nằm trong tab, nên đổi tab không tải lại và không quên kỳ, trang đã chọn
   const { statistics, loadedAt, error, isRefreshing, reload } = useStatistics();
   const bestsellers = useBestsellers(period);
-  // 12 tháng được tải một lần; khoảng ngắn hơn chỉ là phần đuôi của chuỗi đó
-  const shown = statistics && { ...statistics, months: statistics.months.slice(-range) };
+  const bestsellerBooks = useBestsellerBooks(period, bookPage);
+  const changePeriod = (next: BestsellerPeriod) => {
+    setPeriod(next);
+    setBookPage(0);
+  };
   const refresh = () => {
     reload();
     bestsellers.reload();
+    bestsellerBooks.reload();
   };
+  // Chuyển trang sách chỉ làm mờ bảng xếp hạng, không quay nút làm mới của cả trang
+  const refreshing = isRefreshing || bestsellers.isRefreshing;
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Phím mũi tên di chuyển giữa các tab như mọi tab list
@@ -55,16 +61,16 @@ export const ViewStatisticPage = () => {
             <p className="mt-1 text-sm text-text-muted">
               {loadedAt
                 ? `Số liệu lúc ${loadedAt.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}, ${loadedAt.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' })}`
-                : 'Doanh thu, lượt mua, việc nghe sách và tình trạng kho'}
+                : 'Doanh thu, lượt mua, khách hàng và sách bán chạy'}
             </p>
           </div>
           <button
             type="button"
             onClick={refresh}
-            disabled={!statistics || isRefreshing}
+            disabled={!statistics || refreshing}
             className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg border border-border bg-surface text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-bg transition-colors disabled:opacity-60 cursor-pointer"
           >
-            <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
+            <RotateCw className={`w-4 h-4 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
             Làm mới
           </button>
         </header>
@@ -101,42 +107,37 @@ export const ViewStatisticPage = () => {
         </div>
 
         <div id="stat-panel" role="tabpanel" aria-labelledby={`stat-tab-${tab}`}>
-          {error && !shown ? (
-            <ErrorState
-              message={getApiErrorMessage(error, 'Chưa tải được số liệu thống kê. Kiểm tra kết nối rồi thử lại.')}
-              onRetry={reload}
-            />
-          ) : !shown ? (
-            <div className="space-y-4" aria-busy="true" aria-label="Đang tải số liệu">
-              <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-                {[0, 1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-32" />
-                ))}
+          {tab === 'overview' &&
+            (error && !statistics ? (
+              <ErrorState
+                message={getApiErrorMessage(error, 'Chưa tải được số liệu thống kê. Kiểm tra kết nối rồi thử lại.')}
+                onRetry={reload}
+              />
+            ) : !statistics ? (
+              <div className="space-y-5" aria-busy="true" aria-label="Đang tải số liệu">
+                <Skeleton className="h-[30rem]" />
+                <Skeleton className="h-44" />
               </div>
-              <Skeleton className="h-80" />
-            </div>
-          ) : (
-            <div className={`transition-opacity ${isRefreshing ? 'opacity-60' : ''}`}>
-              {tab === 'overview' && (
-                <OverviewTab
-                  statistics={shown}
-                  range={range}
-                  onRangeChange={setRange}
-                  onNavigate={setTab}
-                  bestsellers={
-                    <BestsellersSection
-                      period={period}
-                      onPeriodChange={setPeriod}
-                      bestsellers={bestsellers.bestsellers}
-                      error={bestsellers.error}
-                      isRefreshing={bestsellers.isRefreshing}
-                      onRetry={bestsellers.reload}
-                    />
-                  }
-                />
-              )}
-              {tab === 'revenue' && <RevenueTab statistics={shown} range={range} onRangeChange={setRange} />}
-            </div>
+            ) : (
+              <div className={`transition-opacity ${isRefreshing ? 'opacity-60' : ''}`}>
+                {/* 12 tháng được tải một lần; khoảng ngắn hơn chỉ là phần đuôi của chuỗi đó */}
+                <OverviewTab statistics={statistics} range={range} onRangeChange={setRange} now={loadedAt ?? new Date()} />
+              </div>
+            ))}
+          {tab === 'bestsellers' && (
+            <BestsellersTab
+              period={period}
+              onPeriodChange={changePeriod}
+              bestsellers={bestsellers.bestsellers}
+              error={bestsellers.error}
+              isRefreshing={bestsellers.isRefreshing}
+              onRetry={bestsellers.reload}
+              books={bestsellerBooks.books}
+              booksError={bestsellerBooks.error}
+              booksRefreshing={bestsellerBooks.isRefreshing}
+              onBooksRetry={bestsellerBooks.reload}
+              onBookPageChange={setBookPage}
+            />
           )}
         </div>
       </div>

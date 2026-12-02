@@ -1,4 +1,4 @@
-// Trang thống kê của admin (GET /admin/statistics). Tháng và "tháng này" tính theo giờ Việt Nam.
+// Trang thống kê của admin (GET /admin/statistics). Tháng và "tháng này" tính theo múi giờ client gửi lên (tham số `at`).
 
 import type { BookStatus } from './book.types';
 

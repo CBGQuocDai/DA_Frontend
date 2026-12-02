@@ -26,3 +26,21 @@ export const formatDuration = (seconds?: number | null) => {
   if (secs === 0) return `${mins}m`;
   return `${mins}m ${secs}s`;
 };
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * Giờ địa phương của máy kèm độ lệch so với UTC, để backend biết chia ngày/tháng theo múi giờ nào.
+ * Vd. ở Việt Nam: 2026-12-01T10:44:05+07:00
+ */
+export const toOffsetIsoString = (date: Date) => {
+  // getTimezoneOffset trả về số phút UTC chênh so với giờ địa phương (UTC+7 -> -420), nên đổi dấu
+  const offset = -date.getTimezoneOffset();
+  const sign = offset >= 0 ? '+' : '-';
+  const abs = Math.abs(offset);
+  return (
+    `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}` +
+    `T${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}` +
+    `${sign}${pad2(Math.floor(abs / 60))}:${pad2(abs % 60)}`
+  );
+};

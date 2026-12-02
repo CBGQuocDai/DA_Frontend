@@ -12,9 +12,12 @@ export const adminService = {
     return session;
   },
 
-  /** Số liệu tổng quan và chuỗi theo tháng; `months` là số tháng lùi về trước của chuỗi (1–24). */
-  getStatistics: async (months: number): Promise<Statistics> =>
-    unwrap(await apiClient.get(API_ENDPOINTS.ADMIN.STATISTICS, { params: { months } })),
+  /**
+   * Số liệu tổng quan và chuỗi theo tháng; `months` là số tháng lùi về trước của chuỗi (1–24).
+   * `at` là giờ máy kèm độ lệch UTC (vd. 2026-12-01T10:44:05+07:00): backend đổi giờ UTC trong DB theo độ lệch này rồi mới chia tháng.
+   */
+  getStatistics: async (months: number, at: string): Promise<Statistics> =>
+    unwrap(await apiClient.get(API_ENDPOINTS.ADMIN.STATISTICS, { params: { months, at } })),
 
   /** Tổng lượt mua trong kỳ so với kỳ liền trước. */
   getPurchaseTrend: async (period: BestsellerPeriod): Promise<PurchaseTrend> =>
