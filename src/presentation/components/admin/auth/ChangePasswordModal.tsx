@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { Button, Modal, Spinner } from '@/src/presentation/components/common';
 import { authService } from '@/src/infrastructure/api/services';
-import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, getApiErrorMessage } from '@/src/shared/utils';
+import { ADMIN_PASSWORD_MAX_LENGTH, ADMIN_PASSWORD_RULE, getAdminPasswordError, getApiErrorMessage } from '@/src/shared/utils';
 
 type Field = 'current' | 'next' | 'confirm';
 type Values = Record<Field, string>;
@@ -17,7 +17,7 @@ const FIELDS: { key: Field; label: string; autoComplete: string; hint?: string }
     key: 'next',
     label: 'Mật khẩu mới',
     autoComplete: 'new-password',
-    hint: `Từ ${MIN_PASSWORD_LENGTH} đến ${MAX_PASSWORD_LENGTH} ký tự, khác mật khẩu hiện tại`,
+    hint: `${ADMIN_PASSWORD_RULE}, khác mật khẩu hiện tại`,
   },
   { key: 'confirm', label: 'Nhập lại mật khẩu mới', autoComplete: 'new-password' },
 ];
@@ -25,9 +25,9 @@ const FIELDS: { key: Field; label: string; autoComplete: string; hint?: string }
 const validate = (v: Values): Partial<Record<Field, string>> => {
   const errors: Partial<Record<Field, string>> = {};
   if (!v.current) errors.current = 'Nhập mật khẩu hiện tại';
+  const ruleError = v.next ? getAdminPasswordError(v.next) : undefined;
   if (!v.next) errors.next = 'Nhập mật khẩu mới';
-  else if (v.next.length < MIN_PASSWORD_LENGTH || v.next.length > MAX_PASSWORD_LENGTH)
-    errors.next = `Mật khẩu mới cần từ ${MIN_PASSWORD_LENGTH} đến ${MAX_PASSWORD_LENGTH} ký tự`;
+  else if (ruleError) errors.next = ruleError;
   else if (v.next === v.current) errors.next = 'Mật khẩu mới đang trùng mật khẩu hiện tại';
   if (!v.confirm) errors.confirm = 'Nhập lại mật khẩu mới để xác nhận';
   else if (v.confirm !== v.next) errors.confirm = 'Hai lần nhập mật khẩu mới chưa khớp';
@@ -67,7 +67,7 @@ const PasswordInput = ({ id, label, value, autoComplete, hint, error, disabled, 
           onKeyUp={(e) => setCapsLock(e.getModifierState('CapsLock'))}
           onBlur={() => setCapsLock(false)}
           autoComplete={autoComplete}
-          maxLength={MAX_PASSWORD_LENGTH}
+          maxLength={ADMIN_PASSWORD_MAX_LENGTH}
           spellCheck={false}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
