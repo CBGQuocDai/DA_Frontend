@@ -121,6 +121,7 @@ export function CatalogTable<T extends { id: number }>({
             {column.render(item)}
           </td>
         ))}
+        {/* action */}
         <td className="px-4 py-3.5 align-middle pr-5">
           <div className="flex justify-end gap-1">
             <button

@@ -29,8 +29,13 @@ export const useAudioPlayer = ({ trackKey, restorePosition, restoreAvailable = t
   const attachAudio = useCallback((audio: HTMLAudioElement | null) => {
     progressRef.current?.dispose();
     progressRef.current = null;
-    audioRef.current?.pause();
+    const previous = audioRef.current;
     audioRef.current = audio;
+    // StrictMode gỡ ref rồi gắn lại ngay trên cùng thẻ; pause() lúc đó sẽ tắt cờ autoplay của thẻ.
+    // Chờ hết lượt commit rồi mới dừng, và chỉ dừng khi thẻ cũ thực sự bị thay hoặc gỡ.
+    if (previous && previous !== audio) {
+      queueMicrotask(() => { if (audioRef.current !== previous) previous.pause(); });
+    }
     setIsRestoring(Boolean(audio && restorePosition));
     if (audio) setError(null);
     if (audio && restorePosition) {

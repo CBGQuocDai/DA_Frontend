@@ -1,7 +1,10 @@
 // Kiểu dữ liệu upload file (UploadController)
 
-/** Loại file backend chấp nhận: PDF ≤ 100MB, IMAGE (jpg/png/webp) ≤ 5MB, AUDIO (mp3/wav) ≤ 10MB. */
-export type UploadType = 'PDF' | 'IMAGE' | 'AUDIO';
+/**
+ * Loại file backend chấp nhận: PDF ≤ 100MB, IMAGE (jpg/png/webp) ≤ 5MB,
+ * AUDIO (mp3/wav, audio chương) ≤ 10MB, VOICE_SAMPLE (mp3/wav, giọng mẫu) ≤ 5MB.
+ */
+export type UploadType = 'PDF' | 'IMAGE' | 'AUDIO' | 'VOICE_SAMPLE';
 
 export interface UploadUrlResponse {
   uploadUrl: string;

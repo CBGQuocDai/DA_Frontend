@@ -45,8 +45,6 @@ export interface Voice {
   id: number;
   name: string;
   exampleAudio?: StoredFile;
-  /** Lời thoại của file giọng mẫu, có thể trống */
-  exampleTranscript?: string | null;
   description?: string;
 }
 
@@ -141,8 +139,6 @@ export interface VoicePayload {
   name: string;
   description: string;
   exampleAudio?: string;
-  /** Tùy chọn: lời thoại khớp đúng nội dung file giọng mẫu */
-  exampleTranscript?: string;
 }
 
 /**

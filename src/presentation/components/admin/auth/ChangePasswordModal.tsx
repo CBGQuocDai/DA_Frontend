@@ -1,25 +1,26 @@
 'use client';
 
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, Circle, Eye, EyeOff } from 'lucide-react';
 import { Button, Modal, Spinner } from '@/src/presentation/components/common';
 import { authService } from '@/src/infrastructure/api/services';
-import { ADMIN_PASSWORD_MAX_LENGTH, ADMIN_PASSWORD_RULE, getAdminPasswordError, getApiErrorMessage } from '@/src/shared/utils';
+import { ADMIN_PASSWORD_MAX_LENGTH, ADMIN_PASSWORD_RULES, getAdminPasswordError, getApiErrorMessage } from '@/src/shared/utils';
 
 type Field = 'current' | 'next' | 'confirm';
 type Values = Record<Field, string>;
+type Rule = { label: string; met: boolean };
 
 const EMPTY: Values = { current: '', next: '', confirm: '' };
 
-const FIELDS: { key: Field; label: string; autoComplete: string; hint?: string }[] = [
+const FIELDS: { key: Field; label: string; autoComplete: string }[] = [
   { key: 'current', label: 'Mật khẩu hiện tại', autoComplete: 'current-password' },
-  {
-    key: 'next',
-    label: 'Mật khẩu mới',
-    autoComplete: 'new-password',
-    hint: `${ADMIN_PASSWORD_RULE}, khác mật khẩu hiện tại`,
-  },
+  { key: 'next', label: 'Mật khẩu mới', autoComplete: 'new-password' },
   { key: 'confirm', label: 'Nhập lại mật khẩu mới', autoComplete: 'new-password' },
+];
+
+const newPasswordRules = ({ current, next }: Values): Rule[] => [
+  ...ADMIN_PASSWORD_RULES.map(({ label, test }) => ({ label, met: test(next) })),
+  { label: 'Khác mật khẩu hiện tại', met: next.length > 0 && next !== current },
 ];
 
 const validate = (v: Values): Partial<Record<Field, string>> => {
@@ -41,17 +42,19 @@ interface PasswordInputProps {
   label: string;
   value: string;
   autoComplete: string;
-  hint?: string;
+  rules?: Rule[];
   error?: string;
   disabled: boolean;
   autoFocus?: boolean;
   onChange: (value: string) => void;
 }
 
-const PasswordInput = ({ id, label, value, autoComplete, hint, error, disabled, autoFocus, onChange }: PasswordInputProps) => {
+const PasswordInput = ({ id, label, value, autoComplete, rules, error, disabled, autoFocus, onChange }: PasswordInputProps) => {
   const [visible, setVisible] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
-  const describedBy = error ? `${id}-error` : capsLock ? `${id}-caps` : hint ? `${id}-hint` : undefined;
+  const describedBy =
+    [error ? `${id}-error` : capsLock ? `${id}-caps` : null, rules ? `${id}-rules` : null].filter(Boolean).join(' ') ||
+    undefined;
 
   return (
     <div>
@@ -98,12 +101,24 @@ const PasswordInput = ({ id, label, value, autoComplete, hint, error, disabled, 
         <p id={`${id}-caps`} className="mt-1.5 text-xs font-medium text-warning">
           Caps Lock đang bật
         </p>
-      ) : (
-        hint && (
-          <p id={`${id}-hint`} className="mt-1.5 text-xs text-text-muted">
-            {hint}
-          </p>
-        )
+      ) : null}
+      {rules && (
+        <ul id={`${id}-rules`} aria-label="Yêu cầu mật khẩu" className="mt-2 space-y-1">
+          {rules.map(({ label: ruleLabel, met }) => (
+            <li
+              key={ruleLabel}
+              className={`flex items-center gap-2 text-xs transition-colors ${met ? 'text-success' : 'text-text-muted'}`}
+            >
+              {met ? (
+                <Check className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+              ) : (
+                <Circle className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+              )}
+              <span>{ruleLabel}</span>
+              <span className="sr-only">{met ? '(đã đạt)' : '(chưa đạt)'}</span>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
@@ -174,14 +189,14 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ onClos
                 <span>{serverError}</span>
               </div>
             )}
-            {FIELDS.map(({ key, label, autoComplete, hint }, index) => (
+            {FIELDS.map(({ key, label, autoComplete }, index) => (
               <PasswordInput
                 key={key}
                 id={`admin-password-${key}`}
                 label={label}
                 value={values[key]}
                 autoComplete={autoComplete}
-                hint={hint}
+                rules={key === 'next' ? newPasswordRules(values) : undefined}
                 error={shownErrors[key]}
                 disabled={isSubmitting}
                 autoFocus={index === 0}

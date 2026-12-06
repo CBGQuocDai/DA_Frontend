@@ -11,7 +11,7 @@ export const AuthorOverview = ({ author }: AuthorOverviewProps) => (
       <AuthorAvatar author={author} variant="profile" />
       <div className="min-w-0 flex-1 text-center sm:text-left">
         <h1 id="author-name" className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">{author.name}</h1>
-        <p className="mt-3 text-sm leading-7 text-slate-500">{author.bio || 'Thông tin giới thiệu tác giả đang được cập nhật.'}</p>
+        <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-500">{author.bio || 'Thông tin giới thiệu tác giả đang được cập nhật.'}</p>
         <div className="mt-5 flex items-center justify-center gap-3 border-t border-slate-200/70 pt-4 sm:justify-start">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-light text-accent">
             <LibraryBig className="h-5 w-5" aria-hidden="true" />

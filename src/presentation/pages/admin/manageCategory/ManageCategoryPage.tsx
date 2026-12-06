@@ -35,7 +35,7 @@ const columns: CatalogColumn<Category>[] = [
     className: "text-xs text-text-secondary",
     render: (category) =>
       category.description ? (
-        <p className="line-clamp-2 leading-relaxed max-w-xl" title={category.description}>
+        <p className="line-clamp-2 leading-relaxed" title={category.description}>
           {category.description}
         </p>
       ) : (

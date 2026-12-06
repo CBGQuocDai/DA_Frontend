@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { FileDropzone, Modal, toast } from '@/src/presentation/components/common';
 import { authorService, uploadService } from '@/src/infrastructure/api/services';
 import type { Author } from '@/src/shared/types';
-import { getApiErrorMessage, resolveMediaUrl } from '@/src/shared/utils';
+import { getApiErrorMessage, resolveMediaUrl, shrinkImage } from '@/src/shared/utils';
 import { CATALOG_LIMITS, CatalogField, CatalogFormFooter, inputClass } from './catalogForm';
 
 const AVATAR_ACCEPT = 'image/jpeg,image/png,image/webp';
@@ -63,9 +63,9 @@ export const AuthorModal: React.FC<AuthorModalProps> = ({ author, initialName = 
 
     setIsSubmitting(true);
     try {
-      // Ảnh mới được đưa thẳng lên cloud storage; tác giả chỉ lưu đường dẫn
+      // Ảnh mới được thu nhỏ rồi đưa thẳng lên cloud storage; tác giả chỉ lưu đường dẫn
       const avatar = avatarFile
-        ? await uploadService.uploadFile(avatarFile, 'IMAGE')
+        ? await uploadService.uploadFile(await shrinkImage(avatarFile), 'IMAGE')
         : currentAvatar?.path ?? '';
       const payload = { fullName: fullName.trim(), bio: bio.trim(), avatar };
       const saved = author
@@ -85,9 +85,9 @@ export const AuthorModal: React.FC<AuthorModalProps> = ({ author, initialName = 
   };
 
   return (
-    <Modal title={isEdit ? 'Sửa tác giả' : 'Thêm tác giả'} onClose={onClose} size="md">
+    <Modal title={isEdit ? 'Sửa tác giả' : 'Thêm tác giả'} onClose={onClose} size="lg">
       <form onSubmit={handleSubmit} noValidate>
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-[8rem_1fr]">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-[10rem_1fr]">
           <div>
             <span className="mb-1.5 block text-sm font-medium text-text-primary">
               Ảnh<span className="text-error">*</span>
@@ -105,7 +105,7 @@ export const AuthorModal: React.FC<AuthorModalProps> = ({ author, initialName = 
               hint="Tối đa 5 MB"
               hasError={Boolean(avatarError)}
               disabled={isSubmitting}
-              className="aspect-square w-32"
+              className="aspect-square w-40"
             />
             {avatarError && (
               <p role="alert" className="mt-1.5 text-xs text-error">
@@ -139,7 +139,7 @@ export const AuthorModal: React.FC<AuthorModalProps> = ({ author, initialName = 
               label="Tiểu sử"
               required
               error={shownBioError}
-              hint={`${bio.length}/${CATALOG_LIMITS.text} ký tự`}
+              hint={`${bio.length} ký tự`}
             >
               <textarea
                 id="author-bio"
@@ -148,13 +148,12 @@ export const AuthorModal: React.FC<AuthorModalProps> = ({ author, initialName = 
                   setServerError(null);
                   setBio(e.target.value);
                 }}
-                maxLength={CATALOG_LIMITS.text}
-                rows={4}
+                rows={10}
                 aria-invalid={Boolean(shownBioError)}
                 aria-describedby={shownBioError ? 'author-bio-error' : undefined}
                 disabled={isSubmitting}
-                className={`${inputClass(Boolean(shownBioError))} resize-none`}
-                placeholder="Vài dòng giới thiệu tác giả"
+                className={`${inputClass(Boolean(shownBioError))} min-h-40 resize-y leading-relaxed`}
+                placeholder="Giới thiệu tác giả: tiểu sử, tác phẩm tiêu biểu, giải thưởng..."
               />
             </CatalogField>
           </div>

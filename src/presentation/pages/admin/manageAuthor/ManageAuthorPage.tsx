@@ -39,7 +39,7 @@ const columns: CatalogColumn<Author>[] = [
     className: "text-xs text-text-secondary",
     render: (author) =>
       author.bio ? (
-        <p className="line-clamp-2 leading-relaxed max-w-xl" title={author.bio}>
+        <p className="line-clamp-2 leading-relaxed" title={author.bio}>
           {author.bio}
         </p>
       ) : (
