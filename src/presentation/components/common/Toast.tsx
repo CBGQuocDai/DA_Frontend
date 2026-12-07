@@ -97,7 +97,7 @@ const ToastCard: React.FC<{ item: ToastItem }> = ({ item }) => {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="pointer-events-auto flex items-start gap-3 w-full bg-surface border border-border rounded-xl shadow-lg p-3.5 transition duration-150 ease-out starting:opacity-0 starting:translate-y-2 data-[leaving]:opacity-0 data-[leaving]:translate-x-4 motion-reduce:transition-none"
+      className="pointer-events-auto flex items-start gap-3 w-full bg-surface border border-border rounded-xl shadow-lg p-3.5 transition duration-150 ease-out starting:opacity-0 starting:-translate-y-2 data-[leaving]:opacity-0 data-[leaving]:translate-x-4 motion-reduce:transition-none"
     >
       <span className={`flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 ${className}`}>
         <Icon className="w-4.5 h-4.5" aria-hidden="true" />
@@ -126,8 +126,9 @@ export const ToastHost: React.FC = () => {
 
   // Vùng live luôn có mặt để trình đọc màn hình đọc được thông báo mới chèn vào
   return (
-    <section aria-label="Thông báo" aria-live="polite" className="pointer-events-none fixed z-[70] bottom-4 inset-x-4 sm:left-auto sm:right-6 sm:bottom-6 sm:w-96">
-      <ol className="flex flex-col gap-2">
+    <section aria-label="Thông báo" aria-live="polite" className="pointer-events-none fixed z-[70] top-4 inset-x-4 sm:left-auto sm:right-6 sm:top-6 sm:w-96">
+      {/* Mới nhất nằm trên cùng, sát góc màn hình */}
+      <ol className="flex flex-col-reverse gap-2">
         {items.map((item) => (
           <ToastCard key={item.id} item={item} />
         ))}
