@@ -5,6 +5,7 @@ export * from './ConfirmDeleteModal';
 export { showAlert, showConfirm } from './AppDialog';
 export { toast } from './Toast';
 export { MultiSelectCombobox } from './MultiSelectCombobox';
+export { SingleSelectCombobox } from './SingleSelectCombobox';
 export { DropSearch } from './DropSearch';
 export { FileDropzone } from './FileDropzone';
 export { Pagination } from './Pagination';

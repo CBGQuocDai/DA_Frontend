@@ -7,6 +7,7 @@ import {
   FileDropzone,
   Modal,
   MultiSelectCombobox,
+  SingleSelectCombobox,
   Spinner,
 } from '@/src/presentation/components/common';
 import { AuthorModal, CategoryModal } from '@/src/presentation/components/admin/catalog';
@@ -414,25 +415,19 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
                 htmlFor="book-voice"
                 error={shown('voiceId')}
               >
-                <select
+                <SingleSelectCombobox
                   id="book-voice"
-                  value={form.voiceId}
-                  onChange={(e) => update({ voiceId: Number(e.target.value) })}
+                  options={voices.map((v) => ({ id: v.id, name: v.name }))}
+                  value={form.voiceId || null}
+                  onChange={(id) => update({ voiceId: id })}
                   onBlur={() => touch('voiceId')}
-                  aria-invalid={!!shown('voiceId')}
+                  invalid={!!shown('voiceId')}
                   aria-describedby={
                     shown('voiceId') ? 'voiceId-error' : undefined
                   }
                   disabled={isSubmitting}
-                  className={`${inputClass(!!shown('voiceId'))} bg-surface`}
-                >
-                  <option value={0}>Chọn giọng đọc</option>
-                  {voices.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Tìm và chọn giọng đọc..."
+                />
               </Field>
             </div>
 
