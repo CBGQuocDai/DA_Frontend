@@ -42,7 +42,11 @@ export const useBookActions = ({ book, setBook, reload }: Options) => {
     if (!book) return;
     await bookService.updateBook(book.id, await toBookPayload(data, book));
     setIsEditOpen(false);
-    toast.success(`Đã cập nhật sách “${data.title}”`);
+    toast.success(
+      data.pdfFile
+        ? `Đã cập nhật sách “${data.title}”, đang OCR lại nội dung`
+        : `Đã cập nhật sách “${data.title}”`,
+    );
     // Tải lại để ảnh bìa/PDF nhận URL mới được ký từ endpoint chi tiết
     await reload();
   };

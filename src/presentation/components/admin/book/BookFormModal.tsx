@@ -9,6 +9,7 @@ import {
   MultiSelectCombobox,
   SingleSelectCombobox,
   Spinner,
+  showConfirm,
 } from '@/src/presentation/components/common';
 import { AuthorModal, CategoryModal } from '@/src/presentation/components/admin/catalog';
 import { invalidateBookFormOptions } from '@/src/presentation/hooks/admin/useBookFormOptions';
@@ -175,6 +176,8 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
   }, [coverUrl]);
 
   const hasExistingCover = isEdit && !!book?.coverImage;
+  // Đổi PDF sẽ OCR lại; trong lúc OCR đang chạy thì server từ chối
+  const pdfLocked = isEdit && book?.status === 'PROCESSING';
   const currentPdf =
     isEdit && book?.contentFile
       ? {
@@ -221,6 +224,18 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
         preventScroll: true,
       });
       return;
+    }
+
+    if (isEdit && pdfFile) {
+      const confirmed = await showConfirm({
+        title: 'Thay file PDF và OCR lại?',
+        message:
+          book?.status === 'PUBLISHED'
+            ? 'Toàn bộ chương hiện có, kể cả nội dung đã sửa và audio đã tạo, sẽ bị xóa rồi tạo lại từ file mới. Sách sẽ bị gỡ khỏi cửa hàng cho đến khi bạn tạo audio và xuất bản lại.'
+            : 'Toàn bộ chương hiện có, kể cả nội dung đã sửa và audio đã tạo, sẽ bị xóa rồi tạo lại từ file mới.',
+        confirmText: 'Thay và OCR lại',
+      });
+      if (!confirmed) return;
     }
 
     setIsSubmitting(true);
@@ -306,9 +321,11 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
               optional={isEdit}
               error={shown('pdfFile')}
               hint={
-                isEdit
-                  ? 'Chọn file mới để thay thế · tối đa 100 MB'
-                  : 'Tối đa 100 MB'
+                pdfLocked
+                  ? 'Đang xử lý nội dung, chưa đổi được file PDF'
+                  : isEdit
+                    ? 'Chọn file mới sẽ xóa các chương cũ và OCR lại · tối đa 100 MB'
+                    : 'Tối đa 100 MB'
               }
             >
               <FileDropzone
@@ -323,7 +340,7 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
                 prompt="Chọn file PDF"
                 currentFile={currentPdf}
                 hasError={!!shown('pdfFile')}
-                disabled={isSubmitting}
+                disabled={isSubmitting || pdfLocked}
                 className="h-24"
               />
             </Field>
