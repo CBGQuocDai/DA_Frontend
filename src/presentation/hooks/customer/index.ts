@@ -1,6 +1,7 @@
 export * from './useCustomerAuth';
 export * from './useBookList';
 export * from './useHomeBooks';
+export * from './useCustomerRecommendations';
 export * from './useBookCategories';
 export * from './useBookFilters';
 export * from './useCustomerBookDetail';

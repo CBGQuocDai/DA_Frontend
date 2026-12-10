@@ -45,6 +45,24 @@ export const useAsyncData = <T>(load: () => Promise<T>, { keepPrevious = false }
 
   const reload = useCallback(() => setReloadCount((count) => count + 1), []);
   const isCurrent = result?.load === load && result.reloadCount === reloadCount;
+  const hasError = isCurrent && result.error !== undefined;
+
+  // Đang lỗi thì tự tải lại khi người dùng quay lại tab hoặc có mạng trở lại,
+  // không bắt người dùng phải bấm "Thử lại" ở từng mục.
+  useEffect(() => {
+    if (!hasError) return;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') reload();
+    };
+    window.addEventListener('online', reload);
+    window.addEventListener('focus', reload);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('online', reload);
+      window.removeEventListener('focus', reload);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [hasError, reload]);
   const previous = keepPrevious ? result?.lastData : undefined;
 
   return {

@@ -1,14 +1,16 @@
-import axios from 'axios';
-import { API_BASE_URL } from '@/src/shared/constants';
-import { setupInterceptors } from './interceptor.config';
+import axios from "axios";
+import { API_BASE_URL } from "@/src/shared/constants";
+import { setupInterceptors } from "./interceptor.config";
 
 /** Axios instance dùng chung cho mọi service: đã gắn baseURL và interceptor xác thực. */
 export const apiClient = setupInterceptors(
   axios.create({
     baseURL: API_BASE_URL,
-    timeout: 10000,
-    headers: { 'Content-Type': 'application/json' },
-  })
+    // Backend đọc dữ liệu từ DB ở xa, danh sách sách 10–20 cuốn có thể mất 5–8s và lâu hơn khi
+    // nhiều request chạy cùng lúc lúc chuyển trang. 10s cũ làm request bị ngắt giữa chừng.
+    timeout: 15000,
+    headers: { "Content-Type": "application/json" },
+  }),
 );
 
 /**

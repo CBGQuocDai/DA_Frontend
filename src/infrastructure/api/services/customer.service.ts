@@ -70,6 +70,19 @@ export const customerService = {
     return books;
   },
 
+  /** Gợi ý sách cá nhân hóa theo content-based cho khách đã đăng nhập (GET /customer/recommendations). */
+  getRecommendations: async (limit = 10): Promise<Book[]> => {
+    const books = unwrap<Book[]>(
+      await apiClient.get(API_ENDPOINTS.CUSTOMER.RECOMMENDATIONS, {
+        params: { limit },
+      }),
+    );
+    if (!Array.isArray(books)) {
+      throw new Error("Invalid recommendations response");
+    }
+    return books;
+  },
+
   /** Khách hàng đang đăng nhập đã mua cuốn sách này chưa (GET /customer/books/{bookId}/check). */
   checkBookOwnership: async (bookId: number): Promise<boolean> => {
     const data = unwrap<{ purchased?: boolean } | null>(

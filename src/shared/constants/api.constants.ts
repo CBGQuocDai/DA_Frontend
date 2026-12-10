@@ -46,6 +46,7 @@ export const API_ENDPOINTS = {
     AVATAR: "/customer/profile/avatar",
     CHANGE_PASSWORD: "/customer/profile/change-password",
     BOOKS: "/customer/books",
+    RECOMMENDATIONS: "/customer/recommendations",
     BOOK_OWNERSHIP: (bookId: Id) => `/customer/books/${bookId}/check`,
     // GET: tiến trình nghe của cả cuốn sách
     LISTENING_PROGRESS: (bookId: Id) => `/customer/books/${bookId}/progress`,
