@@ -17,16 +17,6 @@ export const formatClock = (totalSeconds: number) => {
   return `${minutes}:${seconds}`;
 };
 
-/** 200 -> "3m 20s" */
-export const formatDuration = (seconds?: number | null) => {
-  if (!seconds && seconds !== 0) return null;
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  if (mins === 0) return `${secs}s`;
-  if (secs === 0) return `${mins}m`;
-  return `${mins}m ${secs}s`;
-};
-
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
 /**

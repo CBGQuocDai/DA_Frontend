@@ -10,7 +10,6 @@ import Text from '@tiptap/extension-text';
 import { TextAlign } from '@tiptap/extension-text-align';
 import Underline from '@tiptap/extension-underline';
 import { Focus, Gapcursor, Placeholder, UndoRedo } from '@tiptap/extensions';
-import { formatDuration } from '@/src/shared/utils';
 import { ChapterImage, ChapterTable, insertTable } from './attachments';
 import { EditorToolbar } from './EditorToolbar';
 import { FindReplaceBar } from './FindReplaceBar';
@@ -242,9 +241,6 @@ export const ChapterTextEditor: React.FC<ChapterTextEditorProps> = ({
         )}
         {notice && <span className="text-success font-medium">{notice}</span>}
         {statusBarAudio}
-        <span className="ml-auto" title="Ước tính ở tốc độ đọc 1.0x">
-          Khoảng {formatDuration(stats.estimatedSeconds) ?? '0s'} audio
-        </span>
         {statusBarEnd}
       </div>
     </div>
