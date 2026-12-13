@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { ChevronDown, Gauge, Mic, Sparkles, TriangleAlert, Upload, Volume2 } from 'lucide-react';
 import { Button, Spinner } from '@/src/presentation/components/common';
-import { formatDuration } from '@/src/shared/utils';
 import { estimateAudioSeconds } from './chapterEditor/plainText';
 
 const MIN_SPEED = 0.5;
@@ -181,24 +180,16 @@ const AudioPanel: React.FC<AudioPanelProps> = ({
               key={preset}
               type="button"
               onClick={() => setSpeed(preset)}
-              className={`flex-1 py-1 rounded-md text-xs font-medium border transition-colors ${
-                isSameSpeed(speed, preset)
-                  ? 'border-accent bg-accent text-white'
-                  : 'border-border text-text-secondary hover:bg-bg hover:text-text-primary'
-              }`}
+              className={`flex-1 py-1 rounded-md text-xs font-medium border transition-colors ${isSameSpeed(speed, preset)
+                ? 'border-accent bg-accent text-white'
+                : 'border-border text-text-secondary hover:bg-bg hover:text-text-primary'
+                }`}
             >
               {preset === 1 ? 'Chuẩn' : formatSpeed(preset)}
             </button>
           ))}
         </div>
       </div>
-
-      {hasText && (
-        <p className="text-xs text-text-secondary">
-          Thời lượng ước tính:{' '}
-          <span className="font-semibold text-text-primary">≈ {formatDuration(estimate)}</span>
-        </p>
-      )}
 
       {(!hasText || hasUnsavedChanges || hasAudio) && (
         <div className="space-y-1.5">

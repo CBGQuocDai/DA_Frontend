@@ -7,7 +7,9 @@ import {
   FileDropzone,
   Modal,
   MultiSelectCombobox,
+  SingleSelectCombobox,
   Spinner,
+  showConfirm,
 } from '@/src/presentation/components/common';
 import { AuthorModal, CategoryModal } from '@/src/presentation/components/admin/catalog';
 import { invalidateBookFormOptions } from '@/src/presentation/hooks/admin/useBookFormOptions';
@@ -174,6 +176,8 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
   }, [coverUrl]);
 
   const hasExistingCover = isEdit && !!book?.coverImage;
+  // Đổi PDF sẽ OCR lại; trong lúc OCR đang chạy thì server từ chối
+  const pdfLocked = isEdit && book?.status === 'PROCESSING';
   const currentPdf =
     isEdit && book?.contentFile
       ? {
@@ -220,6 +224,18 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
         preventScroll: true,
       });
       return;
+    }
+
+    if (isEdit && pdfFile) {
+      const confirmed = await showConfirm({
+        title: 'Thay file PDF và OCR lại?',
+        message:
+          book?.status === 'PUBLISHED'
+            ? 'Toàn bộ chương hiện có, kể cả nội dung đã sửa và audio đã tạo, sẽ bị xóa rồi tạo lại từ file mới. Sách sẽ bị gỡ khỏi cửa hàng cho đến khi bạn tạo audio và xuất bản lại.'
+            : 'Toàn bộ chương hiện có, kể cả nội dung đã sửa và audio đã tạo, sẽ bị xóa rồi tạo lại từ file mới.',
+        confirmText: 'Thay và OCR lại',
+      });
+      if (!confirmed) return;
     }
 
     setIsSubmitting(true);
@@ -305,9 +321,11 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
               optional={isEdit}
               error={shown('pdfFile')}
               hint={
-                isEdit
-                  ? 'Chọn file mới để thay thế · tối đa 100 MB'
-                  : 'Tối đa 100 MB'
+                pdfLocked
+                  ? 'Đang xử lý nội dung, chưa đổi được file PDF'
+                  : isEdit
+                    ? 'Chọn file mới sẽ xóa các chương cũ và OCR lại · tối đa 100 MB'
+                    : 'Tối đa 100 MB'
               }
             >
               <FileDropzone
@@ -322,7 +340,7 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
                 prompt="Chọn file PDF"
                 currentFile={currentPdf}
                 hasError={!!shown('pdfFile')}
-                disabled={isSubmitting}
+                disabled={isSubmitting || pdfLocked}
                 className="h-24"
               />
             </Field>
@@ -414,25 +432,19 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
                 htmlFor="book-voice"
                 error={shown('voiceId')}
               >
-                <select
+                <SingleSelectCombobox
                   id="book-voice"
-                  value={form.voiceId}
-                  onChange={(e) => update({ voiceId: Number(e.target.value) })}
+                  options={voices.map((v) => ({ id: v.id, name: v.name }))}
+                  value={form.voiceId || null}
+                  onChange={(id) => update({ voiceId: id })}
                   onBlur={() => touch('voiceId')}
-                  aria-invalid={!!shown('voiceId')}
+                  invalid={!!shown('voiceId')}
                   aria-describedby={
                     shown('voiceId') ? 'voiceId-error' : undefined
                   }
                   disabled={isSubmitting}
-                  className={`${inputClass(!!shown('voiceId'))} bg-surface`}
-                >
-                  <option value={0}>Chọn giọng đọc</option>
-                  {voices.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Tìm và chọn giọng đọc..."
+                />
               </Field>
             </div>
 
