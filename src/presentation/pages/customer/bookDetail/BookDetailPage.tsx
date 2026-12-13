@@ -27,6 +27,7 @@ import {
   BookOverview,
   BookReviews,
   ChapterGrid,
+  ChapterReaderModal,
   DetailSection,
   PaymentModal,
 } from "@/src/presentation/components/customer/bookDetail";
@@ -119,6 +120,10 @@ export const CustomerBookDetailPage: React.FC<{ bookId: number }> = ({
   const [attachmentsChapter, setAttachmentsChapter] = useState<Chapter | null>(
     null,
   );
+  const [readingTarget, setReadingTarget] = useState<{
+    bookId: number;
+    index: number;
+  } | null>(null);
   const [chatTarget, setChatTarget] = useState<{
     bookId: number;
     chapter: Chapter;
@@ -177,6 +182,16 @@ export const CustomerBookDetailPage: React.FC<{ bookId: number }> = ({
     chapterPlayback.cancelNavigation();
     if (chapter.id === activeChapter?.id) player.togglePlay();
     else void chapterPlayback.open(chapter.id, navigationOptions);
+  };
+
+  const readChapter = (index: number) => {
+    if (payment.isCheckingOwnership || index < 0 || index >= chapters.length)
+      return;
+    if (!isChapterUnlocked(index)) {
+      void payment.openPayment();
+      return;
+    }
+    setReadingTarget({ bookId, index });
   };
 
   const navigateChapter = (direction: "previous" | "next") => {
@@ -330,6 +345,7 @@ export const CustomerBookDetailPage: React.FC<{ bookId: number }> = ({
           activeChapterId={activeChapter?.id ?? null}
           isPlaying={player.isPlaying}
           onPlay={playChapter}
+          onRead={(_, index) => readChapter(index)}
           onLocked={payment.openPayment}
         />
 
@@ -408,6 +424,11 @@ export const CustomerBookDetailPage: React.FC<{ bookId: number }> = ({
           showBuyButton={!payment.isPurchased}
           onBuy={payment.openPayment}
           onClose={closePlayer}
+          onReadChapter={
+            activeChapterIndex >= 0
+              ? () => readChapter(activeChapterIndex)
+              : undefined
+          }
           onOpenAttachments={() => setAttachmentsChapter(activeChapter)}
           onAskAI={() => setChatTarget({ bookId, chapter: activeChapter })}
         />
@@ -441,6 +462,22 @@ export const CustomerBookDetailPage: React.FC<{ bookId: number }> = ({
           }
         />
       )}
+
+      {readingTarget?.bookId === bookId && chapters[readingTarget.index] ? (
+        <ChapterReaderModal
+          bookId={bookId}
+          bookTitle={book.title}
+          chapters={chapters}
+          chapterIndex={readingTarget.index}
+          isChapterUnlocked={isChapterUnlocked}
+          onSelectChapter={(index) => setReadingTarget({ bookId, index })}
+          onBuy={() => {
+            setReadingTarget(null);
+            void payment.openPayment();
+          }}
+          onClose={() => setReadingTarget(null)}
+        />
+      ) : null}
 
       {attachmentsChapter ? (
         <ChapterAttachmentsPdfViewer
