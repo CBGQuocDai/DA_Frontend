@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Popover, PopoverButton, PopoverPanel } from "@headlessui/react";
 import {
+  BookOpen,
   Check,
   Headphones,
   Heart,
@@ -64,6 +65,8 @@ interface AudioPlayerBarProps {
   onClose: () => void;
   /** Mở file PDF ảnh và bảng của chương đang phát; chỉ tải khi người dùng bấm xem. */
   onOpenAttachments?: () => void;
+  /** Mở trình đọc văn bản của chương đang phát. */
+  onReadChapter?: () => void;
   onAskAI?: () => void;
 }
 
@@ -91,6 +94,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   onBuy,
   onClose,
   onOpenAttachments,
+  onReadChapter,
   onAskAI,
 }) => {
   const {
@@ -225,6 +229,20 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                   onAskAI();
                 }}
               />
+            )}
+            {onReadChapter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsExpanded(false);
+                  onReadChapter();
+                }}
+                className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-slate-200 px-2.5 text-xs font-semibold text-slate-600 transition-colors hover:border-accent/30 hover:bg-accent-light hover:text-accent"
+                aria-label="Đọc nội dung chương"
+                title="Đọc chương"
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+              </button>
             )}
             {onOpenAttachments && (
               <button

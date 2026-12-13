@@ -84,6 +84,9 @@ export const API_ENDPOINTS = {
     // GET (admin và người nghe): file PDF ảnh và bảng của chương; người chưa mua chỉ mở được chương miễn phí
     ATTACHMENTS: (bookId: Id, chapterId: Id) =>
       `/books/${bookId}/chapters/${chapterId}/attachments`,
+    // GET (người đọc): nội dung văn bản/ảnh/bảng (JSON) của chương; người chưa mua chỉ đọc được chương miễn phí
+    CONTENT: (bookId: Id, chapterId: Id) =>
+      `/books/${bookId}/chapters/${chapterId}/content`,
   },
 
   // CategoryController
