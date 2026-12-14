@@ -295,7 +295,7 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
               name="coverFile"
               label="Ảnh bìa"
               error={shown('coverFile')}
-              hint="JPG, PNG, WebP · tối đa 5 MB"
+              hint="JPG, PNG, WebP · tối đa 2 MB"
             >
               <FileDropzone
                 id="book-cover"

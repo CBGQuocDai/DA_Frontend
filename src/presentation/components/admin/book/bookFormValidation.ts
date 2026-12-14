@@ -30,7 +30,7 @@ export const LIMITS = {
   title: 255,
   description: 2000,
   pdfBytes: 100 * MB,
-  coverBytes: 5 * MB,
+  coverBytes: 2 * MB,
 };
 
 export const COVER_ACCEPT = 'image/jpeg,image/png,image/webp';
@@ -90,7 +90,7 @@ export const validateBookForm = ({
   else if (coverFile && !isImageFile(coverFile))
     errors.coverFile = 'Ảnh bìa phải là file ảnh.';
   else if (coverFile && coverFile.size > LIMITS.coverBytes)
-    errors.coverFile = 'Ảnh bìa tối đa 5 MB.';
+    errors.coverFile = 'Ảnh bìa tối đa 2 MB.';
 
   if (requirePdf && !pdfFile) errors.pdfFile = 'Chọn file PDF nội dung sách.';
   else if (pdfFile && !isPdfFile(pdfFile))

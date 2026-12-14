@@ -22,7 +22,7 @@ interface AuthorModalProps {
 const validateAvatar = (file: File | null) => {
   if (!file) return undefined;
   if (!AVATAR_EXTENSIONS.test(file.name)) return 'Ảnh phải là định dạng JPG, PNG hoặc WebP';
-  if (file.size > CATALOG_LIMITS.avatarBytes) return 'Ảnh không được lớn hơn 5 MB';
+  if (file.size > CATALOG_LIMITS.avatarBytes) return 'Ảnh không được lớn hơn 2 MB';
   return undefined;
 };
 
@@ -102,7 +102,7 @@ export const AuthorModal: React.FC<AuthorModalProps> = ({ author, initialName = 
               }}
               previewUrl={previewUrl}
               prompt="Chọn ảnh"
-              hint="Tối đa 5 MB"
+              hint="Tối đa 2 MB"
               hasError={Boolean(avatarError)}
               disabled={isSubmitting}
               className="aspect-square w-40"

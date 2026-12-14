@@ -111,7 +111,7 @@ export const useChapterActions = ({
     } catch (error) {
       console.error('Error uploading chapter audio:', error);
       showAlert(
-        getApiErrorMessage(error, 'Không thể tải audio lên cho chương này. Hãy chọn file MP3 hoặc WAV tối đa 10MB rồi thử lại.')
+        getApiErrorMessage(error, 'Không thể tải audio lên cho chương này. Hãy chọn file MP3 hoặc WAV tối đa 100MB rồi thử lại.')
       );
     } finally {
       setUploadingChapterId(null);

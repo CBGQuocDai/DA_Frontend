@@ -8,7 +8,7 @@ import { Button, Spinner } from '@/src/presentation/components/common';
 export const CATALOG_LIMITS = {
   name: 255,
   text: 255,
-  avatarBytes: 5 * 1024 * 1024,
+  avatarBytes: 2 * 1024 * 1024,
 };
 
 export const inputClass = (hasError: boolean) =>

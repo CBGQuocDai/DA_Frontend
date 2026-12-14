@@ -4,7 +4,7 @@ export interface AvatarImage {
   type: string;
 }
 
-export const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
+export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const IMAGE_EXTENSIONS = /\.(jpe?g|png|webp)$/i;
 const IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
@@ -13,6 +13,6 @@ export const validateAvatar = (image: AvatarImage): string | null => {
     return 'Vui lòng chọn ảnh JPG, PNG hoặc WebP.';
   }
   if (image.size <= 0) return 'Ảnh được chọn đang trống. Vui lòng chọn ảnh khác.';
-  if (image.size > AVATAR_MAX_BYTES) return 'Ảnh đại diện không được vượt quá 5 MB.';
+  if (image.size > AVATAR_MAX_BYTES) return 'Ảnh đại diện không được vượt quá 2 MB.';
   return null;
 };
