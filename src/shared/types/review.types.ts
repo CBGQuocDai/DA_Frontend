@@ -2,15 +2,13 @@
 export interface Review {
   id: number;
   bookId: number;
-  userId: number;
-  userName: string;
-  userAvatar?: string;
-  rating: number; // 1-5
-  comment: string;
+  customerId: number;
+  customerName: string;
+  customerAvatar?: string;
+  rate: number; // 1-5
+  content: string;
   /** Thời điểm tạo, dạng ISO 8601 */
-  createdAt?: string;
-  updatedAt?: string;
-  verifiedPurchase?: boolean;
+  createAt?: string;
 }
 
 export type ReviewSort = 'newest' | 'highest';
@@ -27,8 +25,8 @@ export interface MyReview {
 }
 
 export interface ReviewDraft {
-  rating: number;
-  comment: string;
+  rate: number;
+  content: string;
 }
 
 export interface GetReviewPageParams {

@@ -15,9 +15,8 @@ export const reviewService = {
   getMine: async (bookId: number): Promise<MyReview> =>
     unwrap(await apiClient.get(API_ENDPOINTS.REVIEWS.MINE(bookId))),
 
-  /** Backend đặt tên trường là `rate` và `content` (ReviewCreateRequest). */
   create: async (bookId: number, draft: ReviewDraft): Promise<Review> =>
     unwrap(await apiClient.post(API_ENDPOINTS.REVIEWS.ROOT, {
-      bookId, rate: draft.rating, content: draft.comment.trim(),
+      bookId, rate: draft.rate, content: draft.content.trim(),
     })),
 };

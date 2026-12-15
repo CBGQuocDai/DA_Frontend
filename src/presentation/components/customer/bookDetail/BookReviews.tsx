@@ -4,7 +4,6 @@ import React, { useId, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
-  BadgeCheck,
   CheckCircle2,
   ChevronDown,
   LoaderCircle,
@@ -44,7 +43,7 @@ interface BookReviewsProps {
 }
 
 const reviewTimestamp = (review: Review) => {
-  const timestamp = Date.parse(review.createdAt ?? "");
+  const timestamp = Date.parse(review.createAt ?? "");
   return Number.isNaN(timestamp) ? 0 : timestamp;
 };
 
@@ -103,7 +102,7 @@ export const BookReviews: React.FC<BookReviewsProps> = ({
       return;
     }
     setError("");
-    if (!(await state.submit({ rating, comment: comment.trim() }))) return;
+    if (!(await state.submit({ rate: rating, content: comment.trim() }))) return;
     setMessage("Đánh giá của bạn đã được gửi.");
     setRating(0);
     setHoverRating(0);
@@ -285,7 +284,7 @@ export const BookReviews: React.FC<BookReviewsProps> = ({
                   aria-hidden="true"
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-sm font-bold text-rose-700"
                 >
-                  {review.userName
+                  {review.customerName
                     .trim()
                     .split(/\s+/)
                     .pop()
@@ -294,32 +293,26 @@ export const BookReviews: React.FC<BookReviewsProps> = ({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-slate-900">
-                    {review.userName}
-                    {user && review.userId === Number(user.id) && (
+                    {review.customerName}
+                    {user && review.customerId === Number(user.id) && (
                       <span className="ml-2 text-xs font-medium text-accent">
                         (Bạn)
                       </span>
                     )}
                   </p>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-                    <time dateTime={review.createdAt}>
+                    <time dateTime={review.createAt}>
                       {reviewTimestamp(review)
-                        ? dateFormatter.format(new Date(review.createdAt!))
+                        ? dateFormatter.format(new Date(review.createAt!))
                         : "Vừa xong"}
                     </time>
                     <span aria-hidden="true">·</span>
-                    <StarRating value={review.rating} className="h-3 w-3" />
+                    <StarRating value={review.rate} className="h-3 w-3" />
                   </div>
                 </div>
-                {review.verifiedPurchase && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-medium text-emerald-700">
-                    <BadgeCheck className="h-3.5 w-3.5" />
-                    Đã mua sách
-                  </span>
-                )}
               </div>
               <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">
-                {review.comment}
+                {review.content}
               </p>
             </article>
           ))

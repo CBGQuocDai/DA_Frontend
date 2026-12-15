@@ -160,7 +160,7 @@ export const BookReviewsModal: React.FC<BookReviewsModalProps> = ({ book, onClos
               </div>
             ) : (
               reviews.map((review) => {
-                const createdAt = formatReviewDate(review.createdAt);
+                const createAt = formatReviewDate(review.createAt);
                 return (
                   <div
                     key={review.id}
@@ -169,25 +169,25 @@ export const BookReviewsModal: React.FC<BookReviewsModalProps> = ({ book, onClos
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-accent/15 text-accent font-bold text-xs flex items-center justify-center flex-shrink-0">
-                          {(review.userName || '?').charAt(0).toUpperCase()}
+                          {(review.customerName || '?').charAt(0).toUpperCase()}
                         </div>
                         <div>
                           <p className="text-sm font-semibold text-text-primary leading-tight">
-                            {review.userName || 'Độc giả'}
+                            {review.customerName || 'Độc giả'}
                           </p>
-                          {createdAt && (
-                            <time dateTime={review.createdAt} className="block text-[11px] text-text-muted mt-0.5">
-                              {createdAt}
+                          {createAt && (
+                            <time dateTime={review.createAt} className="block text-[11px] text-text-muted mt-0.5">
+                              {createAt}
                             </time>
                           )}
                         </div>
                       </div>
 
-                      <StarRating value={review.rating} />
+                      <StarRating value={review.rate} />
                     </div>
 
                     <p className="text-xs sm:text-sm text-text-primary leading-relaxed pl-10.5">
-                      {review.comment}
+                      {review.content}
                     </p>
                   </div>
                 );
