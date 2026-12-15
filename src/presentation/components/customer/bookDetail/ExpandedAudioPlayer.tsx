@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowRight, Lock, Pause, Play } from "lucide-react";
+import { ArrowRight, BookOpen, Lock, Paperclip, Pause, Play } from "lucide-react";
 import type { useAudioPlayer } from "@/src/presentation/hooks/common";
 import type { Book, Chapter, ChapterProgress } from "@/src/shared/types";
 import { ROUTES } from "@/src/shared/constants";
@@ -44,6 +44,8 @@ interface ExpandedAudioPlayerProps {
   onNextChapter?: () => void;
   isChangingChapter?: boolean;
   onAskAI?: () => void;
+  onReadChapter?: () => void;
+  onOpenAttachments?: () => void;
 }
 
 export const ExpandedAudioPlayer: React.FC<ExpandedAudioPlayerProps> = ({
@@ -60,6 +62,8 @@ export const ExpandedAudioPlayer: React.FC<ExpandedAudioPlayerProps> = ({
   onNextChapter,
   isChangingChapter = false,
   onAskAI,
+  onReadChapter,
+  onOpenAttachments,
 }) => {
   const panelRef = useRef<HTMLElement>(null);
   const hasAudio = Boolean(resolveMediaUrl(chapter.audioUrl));
@@ -98,8 +102,39 @@ export const ExpandedAudioPlayer: React.FC<ExpandedAudioPlayerProps> = ({
               {chapter.title}
             </p>
           </div>
-          {onAskAI && (
-            <ChapterChatButton chapterTitle={chapter.title} onClick={onAskAI} />
+          {(onAskAI || onReadChapter || onOpenAttachments) && (
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {onAskAI && (
+                <ChapterChatButton
+                  chapterTitle={chapter.title}
+                  onClick={onAskAI}
+                />
+              )}
+              {onReadChapter && (
+                <button
+                  type="button"
+                  onClick={onReadChapter}
+                  aria-label={`Đọc nội dung ${chapter.title}`}
+                  title="Đọc chương"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-semibold text-slate-600 transition-colors hover:border-rose-200 hover:bg-accent-light hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <BookOpen size={14} />
+                  <span>Đọc</span>
+                </button>
+              )}
+              {onOpenAttachments && (
+                <button
+                  type="button"
+                  onClick={onOpenAttachments}
+                  aria-label={`Xem tệp đính kèm của ${chapter.title}`}
+                  title="Tệp đính kèm"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-semibold text-slate-600 transition-colors hover:border-rose-200 hover:bg-accent-light hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <Paperclip size={14} />
+                  <span>Tệp</span>
+                </button>
+              )}
+            </div>
           )}
           <AudioPlaybackControls
             player={player}

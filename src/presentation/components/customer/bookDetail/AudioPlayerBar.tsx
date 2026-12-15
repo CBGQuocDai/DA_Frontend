@@ -3,11 +3,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Popover, PopoverButton, PopoverPanel } from "@headlessui/react";
 import {
-  BookOpen,
   Check,
   Headphones,
   Heart,
-  Paperclip,
   Maximize,
   Minimize,
   Pause,
@@ -30,7 +28,6 @@ import {
   type PlayerChapterList,
 } from "./ExpandedAudioPlayer";
 import styles from "./AudioPlayerBar.module.css";
-import { ChapterChatButton } from "../chapterChat/ChapterChatButton";
 
 const SKIP_SECONDS = 10;
 const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -183,6 +180,22 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                 }
               : undefined
           }
+          onReadChapter={
+            onReadChapter
+              ? () => {
+                  setIsExpanded(false);
+                  onReadChapter();
+                }
+              : undefined
+          }
+          onOpenAttachments={
+            onOpenAttachments
+              ? () => {
+                  setIsExpanded(false);
+                  onOpenAttachments();
+                }
+              : undefined
+          }
         />
       )}
       <aside
@@ -221,40 +234,6 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                 {chapter.title}
               </p>
             </div>
-            {onAskAI && (
-              <ChapterChatButton
-                chapterTitle={chapter.title}
-                onClick={() => {
-                  setIsExpanded(false);
-                  onAskAI();
-                }}
-              />
-            )}
-            {onReadChapter && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsExpanded(false);
-                  onReadChapter();
-                }}
-                className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-slate-200 px-2.5 text-xs font-semibold text-slate-600 transition-colors hover:border-accent/30 hover:bg-accent-light hover:text-accent"
-                aria-label="Đọc nội dung chương"
-                title="Đọc chương"
-              >
-                <BookOpen className="h-3.5 w-3.5" />
-              </button>
-            )}
-            {onOpenAttachments && (
-              <button
-                type="button"
-                onClick={onOpenAttachments}
-                className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-slate-200 px-2.5 text-xs font-semibold text-slate-600 transition-colors hover:border-accent/30 hover:bg-accent-light hover:text-accent"
-                aria-label="Xem tệp đính kèm của chương"
-                title="Tệp đính kèm"
-              >
-                <Paperclip className="h-3.5 w-3.5" />
-              </button>
-            )}
           </div>
 
           <div className={`${styles.playback} min-w-0`}>

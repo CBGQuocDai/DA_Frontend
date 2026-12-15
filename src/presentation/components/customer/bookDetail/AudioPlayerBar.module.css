@@ -185,7 +185,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
+  gap: 1.125rem;
   text-align: center;
 }
 
@@ -202,8 +202,8 @@
 }
 
 .expandedCover {
-  height: clamp(12rem, 34dvh, 22rem);
-  max-width: 75%;
+  height: clamp(13rem, 38dvh, 24rem);
+  max-width: 80%;
   aspect-ratio: 3 / 4.5;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 80%);
@@ -217,10 +217,10 @@
 }
 
 .largeControls {
-  --player-button-size: clamp(2.25rem, 10vw, 3rem);
-  --player-play-size: clamp(3rem, 14vw, 4rem);
-  gap: clamp(0.25rem, 2vw, 0.75rem);
-  padding-block: 0.5rem;
+  --player-button-size: clamp(2rem, 8vw, 2.35rem);
+  --player-play-size: clamp(2.6rem, 11vw, 3.1rem);
+  gap: clamp(0.25rem, 1.5vw, 0.6rem);
+  padding-block: 0.125rem;
 }
 
 .listeningQueue {
@@ -229,7 +229,7 @@
 }
 
 .chapterScroller {
-  max-height: min(44dvh, 26rem);
+  max-height: min(48dvh, 28rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.25rem 0.5rem 0.25rem 0.125rem;
@@ -291,11 +291,24 @@
 @media (min-width: 1024px) {
   .expandedContent {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
     gap: clamp(2.5rem, 5vw, 6rem);
-    padding: clamp(1.5rem, 4dvh, 3rem) 3rem;
+    padding: clamp(2.25rem, 6dvh, 4rem) 3rem clamp(1.5rem, 4dvh, 3rem);
+  }
+
+  .nowPlaying {
+    justify-content: flex-start;
+  }
+
+  .listeningQueue {
+    align-self: start;
   }
 
   .expandedCover {
-    height: clamp(14rem, 46dvh, 27rem);
+    height: clamp(16rem, 48dvh, 29rem);
+  }
+
+  .chapterScroller {
+    max-height: min(60dvh, 38rem);
   }
 }

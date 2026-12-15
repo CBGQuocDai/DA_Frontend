@@ -22,13 +22,13 @@ export const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
 }) => (
   <div className={`${styles.transportControls} ${expanded ? styles.largeControls : ''}`}>
     <button type="button" onClick={() => player.skip(-10)} disabled={!canSeek} className={buttonClass} aria-label="Lùi 10 giây" title="Lùi 10 giây">
-      <span className="relative flex h-7 w-7 items-center justify-center">
-        <RotateCcw className="h-7 w-7" />
-        <span className="absolute top-2.5 text-[9px] font-bold leading-none">10</span>
+      <span className="relative flex h-6 w-6 items-center justify-center">
+        <RotateCcw className="h-6 w-6" />
+        <span className="absolute pt-0.5 text-[8px] font-bold leading-none">10</span>
       </span>
     </button>
     <button type="button" onClick={onPreviousChapter} disabled={!onPreviousChapter || isChangingChapter} aria-busy={isChangingChapter} className={buttonClass} aria-label="Chương trước" title="Chương trước">
-      <SkipBack className="h-6 w-6" fill="currentColor" />
+      <SkipBack className="h-5 w-5" fill="currentColor" />
     </button>
     <button
       type="button"
@@ -37,15 +37,15 @@ export const AudioPlaybackControls: React.FC<AudioPlaybackControlsProps> = ({
       className={`${styles.playButton} flex shrink-0 items-center justify-center rounded-full bg-accent text-white shadow-md shadow-accent/20 ring-4 ring-accent/10 transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent`}
       aria-label={player.isPlaying ? 'Tạm dừng' : 'Tiếp tục phát'}
     >
-      {player.isPlaying ? <Pause className="h-6 w-6" fill="currentColor" /> : <Play className="ml-0.5 h-6 w-6" fill="currentColor" />}
+      {player.isPlaying ? <Pause className="h-5 w-5" fill="currentColor" /> : <Play className="ml-0.5 h-5 w-5" fill="currentColor" />}
     </button>
     <button type="button" onClick={onNextChapter} disabled={!onNextChapter || isChangingChapter} aria-busy={isChangingChapter} className={buttonClass} aria-label="Chương tiếp theo" title="Chương tiếp theo">
-      <SkipForward className="h-6 w-6" fill="currentColor" />
+      <SkipForward className="h-5 w-5" fill="currentColor" />
     </button>
     <button type="button" onClick={() => player.skip(10)} disabled={!canSeek} className={buttonClass} aria-label="Tiến 10 giây" title="Tiến 10 giây">
-      <span className="relative flex h-7 w-7 items-center justify-center">
-        <RotateCw className="h-7 w-7" />
-        <span className="absolute top-2.5 text-[9px] font-bold leading-none">10</span>
+      <span className="relative flex h-6 w-6 items-center justify-center">
+        <RotateCw className="h-6 w-6" />
+        <span className="absolute pt-0.5 text-[8px] font-bold leading-none">10</span>
       </span>
     </button>
   </div>
