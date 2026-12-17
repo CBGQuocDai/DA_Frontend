@@ -90,7 +90,7 @@ export const CustomerRegisterPage: React.FC = () => {
         />
         <PasswordField
           label="Mật khẩu"
-          placeholder="Tối thiểu 6 ký tự"
+          placeholder="8–100 ký tự, gồm chữ hoa, chữ thường, số"
           autoComplete="new-password"
           value={password}
           onChange={(e) => {

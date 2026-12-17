@@ -1,4 +1,4 @@
-import { MIN_PASSWORD_LENGTH, getApiErrorMessage, getApiErrorStatus, isNetworkError, isValidEmail } from '@/src/shared/utils';
+import { getApiErrorMessage, getApiErrorStatus, getPasswordError, isNetworkError, isValidEmail } from '@/src/shared/utils';
 
 interface AuthFormValues {
   email: string;
@@ -24,8 +24,10 @@ export const validateAuthForm = (
   }
 
   if (!password) errors.password = 'Vui lòng nhập mật khẩu';
-  else if (password.length < MIN_PASSWORD_LENGTH)
-    errors.password = `Mật khẩu phải có ít nhất ${MIN_PASSWORD_LENGTH} ký tự`;
+  else if (requireFullName) {
+    const passwordError = getPasswordError(password);
+    if (passwordError) errors.password = passwordError;
+  }
 
   return errors;
 };

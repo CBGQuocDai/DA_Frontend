@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { AlertCircle, Check, CheckCircle2, Circle, Eye, EyeOff } from 'lucide-react';
 import { Button, Modal, Spinner } from '@/src/presentation/components/common';
 import { authService } from '@/src/infrastructure/api/services';
-import { ADMIN_PASSWORD_MAX_LENGTH, ADMIN_PASSWORD_RULES, getAdminPasswordError, getApiErrorMessage } from '@/src/shared/utils';
+import { PASSWORD_MAX_LENGTH, PASSWORD_RULES, getApiErrorMessage, getPasswordError } from '@/src/shared/utils';
 
 type Field = 'current' | 'next' | 'confirm';
 type Values = Record<Field, string>;
@@ -19,14 +19,14 @@ const FIELDS: { key: Field; label: string; autoComplete: string }[] = [
 ];
 
 const newPasswordRules = ({ current, next }: Values): Rule[] => [
-  ...ADMIN_PASSWORD_RULES.map(({ label, test }) => ({ label, met: test(next) })),
+  ...PASSWORD_RULES.map(({ label, test }) => ({ label, met: test(next) })),
   { label: 'Khác mật khẩu hiện tại', met: next.length > 0 && next !== current },
 ];
 
 const validate = (v: Values): Partial<Record<Field, string>> => {
   const errors: Partial<Record<Field, string>> = {};
   if (!v.current) errors.current = 'Nhập mật khẩu hiện tại';
-  const ruleError = v.next ? getAdminPasswordError(v.next) : undefined;
+  const ruleError = v.next ? getPasswordError(v.next, 'Mật khẩu mới') : undefined;
   if (!v.next) errors.next = 'Nhập mật khẩu mới';
   else if (ruleError) errors.next = ruleError;
   else if (v.next === v.current) errors.next = 'Mật khẩu mới đang trùng mật khẩu hiện tại';
@@ -70,7 +70,7 @@ const PasswordInput = ({ id, label, value, autoComplete, rules, error, disabled,
           onKeyUp={(e) => setCapsLock(e.getModifierState('CapsLock'))}
           onBlur={() => setCapsLock(false)}
           autoComplete={autoComplete}
-          maxLength={ADMIN_PASSWORD_MAX_LENGTH}
+          maxLength={PASSWORD_MAX_LENGTH}
           spellCheck={false}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}

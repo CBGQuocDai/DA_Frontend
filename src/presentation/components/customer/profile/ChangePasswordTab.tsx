@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { customerService } from "@/src/infrastructure/api/services";
-import { MIN_PASSWORD_LENGTH, getApiErrorMessage } from "@/src/shared/utils";
+import { getApiErrorMessage, getPasswordError } from "@/src/shared/utils";
 import {
   FormNotice,
   ProfileField,
@@ -21,8 +21,8 @@ const validate = (
     return "Vui lòng điền đầy đủ các trường mật khẩu.";
   if (next !== confirm)
     return "Mật khẩu mới và xác nhận mật khẩu không trùng khớp.";
-  if (next.length < MIN_PASSWORD_LENGTH)
-    return `Mật khẩu mới phải có tối thiểu ${MIN_PASSWORD_LENGTH} ký tự.`;
+  const passwordError = getPasswordError(next, "Mật khẩu mới");
+  if (passwordError) return passwordError;
   return null;
 };
 
@@ -77,7 +77,7 @@ export const ChangePasswordTab: React.FC = () => {
       label: "Mật khẩu mới",
       value: newPassword,
       onChange: setNewPassword,
-      placeholder: `Tối thiểu ${MIN_PASSWORD_LENGTH} ký tự`,
+      placeholder: "8–100 ký tự, gồm chữ hoa, chữ thường, số",
       autoComplete: "new-password",
     },
     {
