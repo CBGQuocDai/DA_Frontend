@@ -66,9 +66,8 @@ export const API_ENDPOINTS = {
     CATALOG: "/books/catalog",
     OVERVIEW: (bookId: Id) => `/books/${bookId}/overview`,
     CHAPTER_LIST: (bookId: Id) => `/books/${bookId}/chapters/list`,
-    DISCOVERY_RECOMMENDATIONS: "/books/recommendations",
     // Sách liên quan do backend chọn theo tác giả và thể loại
-    RECOMMENDATIONS: (bookId: Id) => `/books/${bookId}/recommendations`,
+    RELATED_BOOKS: (bookId: Id) => `/books/${bookId}/related-books`,
   },
 
   // ChapterController (chỉ admin)
