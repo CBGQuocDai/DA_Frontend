@@ -36,13 +36,9 @@ export const customerBookService = {
 
   getOverview,
 
-  /** Public discovery shelf, available without a customer session. */
-  getRecommendations: async (limit = 10): Promise<Book[]> =>
-    unwrap(await apiClient.get(API_ENDPOINTS.BOOKS.DISCOVERY_RECOMMENDATIONS, { params: { limit } })),
-
   /** Sách liên quan, backend trả thẳng danh sách thẻ sách theo thứ tự đã xếp. */
   getRelatedBooks: async (bookId: number, limit = 8): Promise<Book[]> =>
-    unwrap(await apiClient.get(API_ENDPOINTS.BOOKS.RECOMMENDATIONS(bookId), { params: { limit } })),
+    unwrap(await apiClient.get(API_ENDPOINTS.BOOKS.RELATED_BOOKS(bookId), { params: { limit } })),
 
   /** Toàn bộ chương của sách (GET /books/{bookId}/chapters/list). */
   getChapters: async (bookId: number): Promise<CustomerChapter[]> =>
