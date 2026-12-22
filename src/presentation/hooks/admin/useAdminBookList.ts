@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { bookService } from '@/src/infrastructure/api/services';
 import type { Book, BookStatus } from '@/src/shared/types';
-import { notifyBookStatus } from '@/src/presentation/utils/admin';
 import { useAdminEvents } from './useAdminEvents';
 
 export const ADMIN_BOOKS_PER_PAGE = 10;
@@ -97,12 +96,14 @@ export const useAdminBookList = () => {
         prev && { ...prev, books: prev.books.map((book) => (book.id === bookId ? { ...book, ...patch } : book)) }
     );
 
-  // OCR xong thì báo toast và đổi trạng thái ngay trên dòng; sách không nằm trong trang hiện tại
-  // vẫn được báo (theo id) nhưng không có dòng nào để sửa
+  const isLoading = result?.key !== requestKey;
+
+  // OCR xong thì đổi trạng thái ngay trên dòng (toast do AdminEventNotifier báo). Đang tải dở thì tải lại
+  // vì response có thể được đọc trước khi trạng thái đổi
   useAdminEvents({
     onBookStatus: ({ bookId, status }) => {
-      notifyBookStatus(status, result?.books.find((book) => book.id === bookId)?.title, bookId);
       updateBook(bookId, { status });
+      if (isLoading) setReloadCount((count) => count + 1);
     },
     onReconnect: () => setReloadCount((count) => count + 1),
   });
@@ -111,7 +112,7 @@ export const useAdminBookList = () => {
     books: result?.books ?? [],
     page,
     totalPage: result?.totalPage ?? 0,
-    isLoading: result?.key !== requestKey,
+    isLoading,
     filters,
     hasFilters: Boolean(filters.keyword || status || categoryId || authorId),
     updateFilter,
