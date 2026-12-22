@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { bookService, chapterService } from '@/src/infrastructure/api/services';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { bookService } from '@/src/infrastructure/api/services';
 import type { Book, Chapter } from '@/src/shared/types';
 import { useAdminEvents } from './useAdminEvents';
 
@@ -12,8 +12,12 @@ export const useBookDetailData = (bookId: number) => {
   const [selectedChapterId, setSelectedChapterId] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const loadData = useCallback(() =>
-    bookService.getBookById(bookId).then(({ chapters: chaptersData = [], ...bookData }) => {
+  // Chỉ nhận response của lần tải mới nhất: lần tải trước khi có event còn mang trạng thái cũ
+  const latestLoad = useRef(0);
+  const loadData = useCallback(() => {
+    const load = ++latestLoad.current;
+    return bookService.getBookById(bookId).then(({ chapters: chaptersData = [], ...bookData }) => {
+      if (load !== latestLoad.current) return;
       // Response chi tiết đã có sẵn chương, giọng đọc, tác giả, thể loại và URL file đã ký
       setBook(bookData);
       setChapters(chaptersData);
@@ -24,8 +28,9 @@ export const useBookDetailData = (bookId: number) => {
     }).catch((error) => {
       console.error('Error fetching book detail:', error);
     }).finally(() => {
-      setIsLoading(false);
-    }), [bookId]);
+      if (load === latestLoad.current) setIsLoading(false);
+    });
+  }, [bookId]);
 
   useEffect(() => {
     loadData();
@@ -40,13 +45,8 @@ export const useBookDetailData = (bookId: number) => {
           c.id === event.chapterId ? { ...c, status: event.status, duration: event.duration ?? c.duration } : c
         )
       );
-      // `audioUrl` trong event là đường dẫn storage chưa ký, nên đọc lại danh sách chương để lấy URL đã ký
-      if (event.status === 'AUDIO_READY') {
-        chapterService
-          .getChapters(bookId)
-          .then(setChapters)
-          .catch((error) => console.error('Error reloading chapters:', error));
-      }
+      // `audioUrl` trong event là đường dẫn storage chưa ký, nên tải lại để lấy URL đã ký
+      loadData();
     },
     // OCR xong mới có danh sách chương nên tải lại cả sách
     onBookStatus: (event) => {

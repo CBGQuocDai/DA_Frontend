@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { bookService } from '@/src/infrastructure/api/services';
+import { pendingJobStorage } from '@/src/infrastructure/storage/pendingJobStorage';
 import type { Book } from '@/src/shared/types';
 import { getApiErrorMessage } from '@/src/shared/utils';
 import { toBookPayload, type BookFormValues } from '@/src/presentation/components/admin/book';
@@ -40,7 +41,9 @@ export const useBookActions = ({ book, setBook, reload }: Options) => {
   // Lỗi được ném tiếp cho BookFormModal để hiển thị ngay trong modal
   const saveEdit = async (data: BookFormValues) => {
     if (!book) return;
-    await bookService.updateBook(book.id, await toBookPayload(data, book));
+    const updated = await bookService.updateBook(book.id, await toBookPayload(data, book));
+    // Đổi file PDF thì backend OCR lại cả sách
+    if (updated.status === 'PROCESSING') pendingJobStorage.add({ bookId: updated.id, name: data.title });
     setIsEditOpen(false);
     toast.success(
       data.pdfFile

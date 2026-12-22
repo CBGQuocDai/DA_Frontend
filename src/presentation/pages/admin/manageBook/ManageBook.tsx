@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ROUTES } from "@/src/shared/constants";
 import { AdminLayout } from "@/src/presentation/layouts";
 import { bookService } from "@/src/infrastructure/api/services";
+import { pendingJobStorage } from "@/src/infrastructure/storage/pendingJobStorage";
 import type { Book } from "@/src/shared/types";
 import { getApiErrorMessage, isBookPublished } from "@/src/shared/utils";
 import { ConfirmDeleteModal, Pagination, showAlert, toast } from "@/src/presentation/components/common";
@@ -89,7 +90,8 @@ export const ManageBookPage = () => {
 
   // Cả hai handler đều ném lỗi tiếp để BookFormModal hiển thị ngay trong modal
   const handleCreateBook = async (data: BookFormValues) => {
-    await bookService.createBook(await toBookPayload(data));
+    const created = await bookService.createBook(await toBookPayload(data));
+    pendingJobStorage.add({ bookId: created.id, name: data.title });
     setShowCreateModal(false);
     toast.success(`Đã thêm sách “${data.title}”`);
     // Sách mới nằm ở trang đầu
@@ -99,7 +101,9 @@ export const ManageBookPage = () => {
 
   const handleUpdateBook = async (data: BookFormValues) => {
     if (!editingBook) return;
-    await bookService.updateBook(editingBook.id, await toBookPayload(data, editingBook));
+    const updated = await bookService.updateBook(editingBook.id, await toBookPayload(data, editingBook));
+    // Đổi file PDF thì backend OCR lại cả sách
+    if (updated.status === "PROCESSING") pendingJobStorage.add({ bookId: updated.id, name: data.title });
     setEditingBook(null);
     toast.success(`Đã cập nhật sách “${data.title}”`);
     list.reload();

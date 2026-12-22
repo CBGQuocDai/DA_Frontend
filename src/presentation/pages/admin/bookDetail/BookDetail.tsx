@@ -51,6 +51,7 @@ export const BookDetail: React.FC<BookDetailProps> = ({ bookId }) => {
   const editor = useChapterEditor({ bookId, activeChapter, setChapters });
   const chapterActions = useChapterActions({
     bookId,
+    bookTitle: book?.title,
     chapters,
     activeChapter,
     setChapters,

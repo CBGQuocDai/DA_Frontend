@@ -16,6 +16,7 @@ export const useAdminEventConnection = () => {
       connectAdminEvents({
         onBookStatus: (event) => listeners.forEach((listener) => listener.onBookStatus?.(event)),
         onChapterStatus: (event) => listeners.forEach((listener) => listener.onChapterStatus?.(event)),
+        onOpen: () => listeners.forEach((listener) => listener.onOpen?.()),
         onReconnect: () => listeners.forEach((listener) => listener.onReconnect?.()),
       }),
     []
@@ -33,6 +34,7 @@ export const useAdminEvents = (handlers: AdminEventHandlers) => {
     const listener: AdminEventHandlers = {
       onBookStatus: (event) => latest.current.onBookStatus?.(event),
       onChapterStatus: (event) => latest.current.onChapterStatus?.(event),
+      onOpen: () => latest.current.onOpen?.(),
       onReconnect: () => latest.current.onReconnect?.(),
     };
     listeners.add(listener);

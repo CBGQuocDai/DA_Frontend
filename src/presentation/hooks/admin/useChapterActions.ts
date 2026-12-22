@@ -2,14 +2,17 @@
 
 import { useState } from 'react';
 import { chapterService, uploadService } from '@/src/infrastructure/api/services';
+import { pendingJobStorage } from '@/src/infrastructure/storage/pendingJobStorage';
 import type { Chapter } from '@/src/shared/types';
 import { getApiErrorMessage, getAudioDuration } from '@/src/shared/utils';
 import { showAlert, toast } from '@/src/presentation/components/common';
+import { chapterDisplayName } from '@/src/presentation/utils/admin';
 
 const chapterLabel = (chapter: Chapter) => chapter.title || `Chương ${chapter.chapterOrder}`;
 
 interface Options {
   bookId: number;
+  bookTitle?: string;
   chapters: Chapter[];
   activeChapter: Chapter | null;
   setChapters: React.Dispatch<React.SetStateAction<Chapter[]>>;
@@ -20,6 +23,7 @@ interface Options {
 /** Thêm/sửa/xóa chương, tạo audio bằng AI, upload audio và trạng thái các modal liên quan. */
 export const useChapterActions = ({
   bookId,
+  bookTitle,
   chapters,
   activeChapter,
   setChapters,
@@ -83,6 +87,8 @@ export const useChapterActions = ({
     setGeneratingChapterId(chapterId);
     try {
       await chapterService.generateAudio(bookId, chapterId, speed);
+      const chapter = chapters.find((c) => c.id === chapterId);
+      if (chapter) pendingJobStorage.add({ bookId, chapterId, name: chapterDisplayName(chapter, bookTitle) });
       toast.info('Đã gửi yêu cầu tạo audio. Bạn sẽ nhận thông báo khi audio sẵn sàng.');
       // Backend xử lý nền; đánh dấu ngay, trạng thái cuối sẽ về qua SSE (useBookDetailData)
       setChapters((prev) =>
